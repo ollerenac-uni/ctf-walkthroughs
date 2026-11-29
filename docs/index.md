@@ -17,7 +17,7 @@ una CTF por su cadena de deducciones.
 
 | Clase | Categoría | CTF | Plataforma | Enfoque | Conceptos | Fecha |
 |---|---|---|---|---|---|---|
-| C1 | **[Introducción](layover/index.md)** | <abbr title="Layover es un CTF boot2root que cruza varias categorías: recon, network sniffing, RCE web, acceso a credenciales, movimiento lateral y privesc.">Layover</abbr> | HTB | VPN, nmap, recon, network sniffing | [Conceptos](layover/conceptos.md) | 29 de noviembre |
+| C1 | **[Intro](layover/index.md)** | <abbr title="Layover es un CTF boot2root que cruza varias categorías: recon, network sniffing, RCE web, acceso a credenciales, movimiento lateral y privesc.">Layover</abbr> | HTB | VPN, nmap, recon, network sniffing | [Conceptos](layover/conceptos.md) | 29 de noviembre |
 | C2 | **[Web](c2-web/index.md)** | <abbr title="OWASP Juice Shop y WebGoat: apps web deliberadamente vulnerables, self-host con Docker.">Juice Shop · WebGoat</abbr> | OWASP (Docker) | SQLi, XSS, APIs (JWT/IDOR) | [Conceptos](c2-web/conceptos.md) | 06 de diciembre |
 | C3 | <span class="coming-soon">Criptografía</span> |  |  | RSA con fallas, AES ECB, hashes |  | próximamente |
 | C4 | <span class="coming-soon">Forense</span> |  |  | PCAP, memoria (Volatility), estego |  | próximamente |
