@@ -104,7 +104,7 @@ Las máquinas **activas** son gratis; las **retiradas** (con walkthrough oficial
     (sin montar VPN). Cómoda para empezar, con límite de horas en cuentas gratis. Aquí enseñamos la
     vía local (VPN + tu propia máquina) porque es la que usarás **fuera** de HTB.
 
-    Video (en inglés): [jugar HTB sin VPN usando Pwnbox](https://www.youtube.com/watch?v=PyzzP5Ox-rI).
+    Video (en inglés): [jugar HTB sin VPN usando Pwnbox](https://www.youtube.com/watch?v=PyzzP5Ox-rI). -> Puedes configurar la traducción a español.
 
 !!! tip "La IP cambia"
     Si reinicias la máquina (*respawn*), HTB suele **rotar la IP**. Si de repente "no llega", lo
