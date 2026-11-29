@@ -23,6 +23,7 @@ theme:
     - navigation.indexes
     - navigation.top
     - navigation.footer
+    - content.tooltips
     - search.suggest
     - search.highlight
     - content.code.copy
