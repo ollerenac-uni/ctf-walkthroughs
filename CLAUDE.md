@@ -6,11 +6,9 @@ y no se edita a mano.
 
 ## Rama de trabajo y publicación
 
-Desarrolla en `claude/adoring-babbage-0xtzqi`. Al hacer push a esa rama, un workflow
-de GitHub Actions (`.github/workflows/deploy.yml`) construye el sitio y lo publica en
-`gh-pages`. El sitio público refleja esta rama en uno o dos minutos.
-
-`main` es una instantánea estable opcional. No empujes a `main` sin permiso explícito.
+Trabaja en `main` (rama única). Al hacer push a `main`, un workflow de GitHub Actions
+(`.github/workflows/deploy.yml`) construye el sitio y lo publica en `gh-pages`. El sitio
+público refleja `main` en uno o dos minutos.
 
 ## Verificación antes de commitear
 
