@@ -244,6 +244,10 @@ credenciales en mano, SSH se rechaza y acabas entrando por **RDP**. El cómo y e
 | `nmap -oN scan.txt 10.129.x.x` | guardar la salida en un archivo |
 | `nmap -oA scan 10.129.x.x` | guardar en los tres formatos a la vez (normal, grepable, XML) |
 
+`-sn` puede no listar un host con firewall estricto cuando está enrutado (como las IPs del lab por la
+VPN): lo da por caído aunque esté vivo. Si sospechas que existe, usa `-Pn` o varía las sondas
+(`-PS`/`-PA`/`-PU`). En la misma red local no pasa, porque ahí nmap descubre por ARP.
+
 Flujo típico en dos pasos: primero todos los puertos rápido, luego a fondo solo los que estén abiertos.
 
 ```bash
