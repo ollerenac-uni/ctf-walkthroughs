@@ -84,9 +84,11 @@ ubicarte:
    llave para entrar a la red del lab (siguiente sección).
 
 !!! note "Alternativa sin VPN: Pwnbox"
-    HTB ofrece **Pwnbox**, una Kali en el navegador ya conectada al lab (sin montar VPN). Cómoda para
-    empezar, con límite de horas en cuentas gratis. Aquí enseñamos la vía local (VPN + tu propia Kali)
-    porque es la que usarás **fuera** de HTB.
+    HTB ofrece **Pwnbox**, una máquina de pentesting (Parrot OS) en el navegador, ya conectada al lab
+    (sin montar VPN). Cómoda para empezar, con límite de horas en cuentas gratis. Aquí enseñamos la
+    vía local (VPN + tu propia máquina) porque es la que usarás **fuera** de HTB.
+
+    Video (en inglés): [jugar HTB sin VPN usando Pwnbox](https://www.youtube.com/watch?v=PyzzP5Ox-rI).
 
 !!! tip "La IP cambia"
     Si reinicias la máquina (*respawn*), HTB suele **rotar la IP**. Si de repente "no llega", lo
