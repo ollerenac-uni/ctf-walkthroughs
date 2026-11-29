@@ -228,6 +228,29 @@ credenciales en mano, SSH se rechaza y acabas entrando por **RDP**. El cómo y e
     - Sala guiada gratis: [Nmap en TryHackMe](https://tryhackme.com/room/furthernmap).
     - Referencia completa de opciones: [guía de referencia de Nmap](https://nmap.org/book/man.html).
 
+### 5.2 · Mini-cheatsheet de nmap
+
+| Comando | Para qué |
+|---|---|
+| `nmap -sn 10.129.0.0/24` | descubrir qué equipos están encendidos (sin tocar puertos) |
+| `nmap 10.129.x.x` | escaneo rápido de los 1000 puertos TCP comunes |
+| `nmap -p- 10.129.x.x` | escanear los 65535 puertos TCP |
+| `nmap -p 22,80,443 10.129.x.x` | escanear solo esos puertos |
+| `nmap -sC -sV 10.129.x.x` | versión de cada servicio y scripts por defecto |
+| `nmap -sU 10.129.x.x` | escaneo UDP (lento) |
+| `nmap -O 10.129.x.x` | estimar el sistema operativo (requiere root) |
+| `nmap -Pn 10.129.x.x` | no hacer ping previo (host que ignora ICMP) |
+| `nmap --open 10.129.x.x` | mostrar solo los puertos abiertos |
+| `nmap -oN scan.txt 10.129.x.x` | guardar la salida en un archivo |
+| `nmap -oA scan 10.129.x.x` | guardar en los tres formatos a la vez (normal, grepable, XML) |
+
+Flujo típico en dos pasos: primero todos los puertos rápido, luego a fondo solo los que estén abiertos.
+
+```bash
+nmap -p- --min-rate 5000 -oN allports.txt 10.129.x.x   # todos los puertos, rápido
+nmap -sC -sV -p 22,3389 -oN scan.txt 10.129.x.x        # solo los abiertos, a fondo
+```
+
 ## 6 · Prerrequisitos (nivelación)
 
 Lo mínimo para no perderte. Si algo de esto es nuevo, repásalo primero.
