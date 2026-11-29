@@ -32,12 +32,10 @@ deducir, probar, concluir y repetir.
 - **0 · [Setup](etapa0-setup.md)** — VPN, servicios expuestos y acceso por RDP
 - **1 · [Discovery](01-discovery.md)** — descubrir la red `10.13.37.0/24`
 - **2 · [Network Sniffing](02-monitoreo.md)** — capturar `jenny`
-- **[Tarea](tarea.md)** — crea tu blog en GitHub Pages y documenta tu avance (0 → 2)
-
-!!! note "Tácticas 3–6: no publicadas"
-    La cadena de explotación (Execution → Credential Access → Lateral Movement → Privesc a root)
-    **no** se publica, para no dar la solución. Tu trabajo está en la **[Tarea](tarea.md)**: montar
-    tu propio blog MkDocs y documentar con capturas tu recorrido de la Etapa 0 a la Táctica 2.
+- **3 · [Execution](03-exploitation.md)** — RCE en el portal (Craft CMS)
+- **4 · [Credential Access](04-credenciales.md)** — recuperar la credencial de `aporter`
+- **5 · [Lateral Movement](05-lateral.md)** — SSH como `aporter` (user flag)
+- **6 · [Privilege Escalation](06-privesc.md)** — root vía CUPS (root flag)
 
 !!! tip "Al terminar cada táctica"
     Pregúntate si esa era la única forma de llegar a la conclusión, o solo la primera que encontraste.

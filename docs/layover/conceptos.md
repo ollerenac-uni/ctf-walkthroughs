@@ -9,8 +9,7 @@ lo demás.
 
 <!-- !!! info "Cómo usar esta página"
     La primera vez, léela completa. Después úsala como referencia: si no entiendes un término en una
-    táctica, búscalo aquí. La parte no publicada ([Tarea](tarea.md)) se describe solo a nivel de
-    concepto, no de procedimiento. -->
+    táctica, búscalo aquí. -->
 
 ## 1 · ¿Qué es un CTF?
 
@@ -278,17 +277,21 @@ Lo mínimo para no perderte. Si algo de esto es nuevo, repásalo primero.
 | **HTTP en claro** | tráfico sin TLS → credenciales legibles si alguien se loguea | [2 · Network Sniffing](02-monitoreo.md) |
 | **`tshark` / campos de Wireshark** | la CLI de Wireshark; disecar un paquete por campos (`http.file_data`) | [2 · Network Sniffing](02-monitoreo.md) |
 
-## 8 · Conceptos de la parte no publicada
+## 8 · Conceptos de las tácticas 3–6
 
-Lo que **explorarás en la [Tarea](tarea.md)**. A nivel de idea, sin el procedimiento:
+La cadena de explotación, táctica por táctica. Aquí está la idea; el procedimiento completo está en
+cada página:
 
 - **Fingerprinting de aplicaciones web**: identificar qué software y qué versión corre, y de ahí
-  buscar su fallo conocido (CVE) en la fuente correcta.
-- **Ejecución de código**: pasar de "tengo sesión en una app" a "ejecuto comandos en el servidor".
+  buscar su fallo conocido (CVE). → [3 · Execution](03-exploitation.md)
+- **Ejecución de código (RCE)**: pasar de "tengo sesión en una app" a "ejecuto comandos en el
+  servidor". → [3 · Execution](03-exploitation.md)
 - **Criptografía aplicada**: distinguir un valor **cifrado** (reversible con su llave) de un
-  **hash** (no lo es); recuperar secretos de la configuración de una app.
-- **Movimiento lateral**: reutilizar una credencial recuperada para volverte un usuario real.
-- **Escalada de privilegios**: abusar algo que ya corre con privilegios para llegar a `root`.
+  **hash** (no lo es); recuperar secretos de la configuración. → [4 · Credential Access](04-credenciales.md)
+- **Movimiento lateral**: reutilizar una credencial recuperada para volverte un usuario real. →
+  [5 · Lateral Movement](05-lateral.md)
+- **Escalada de privilegios**: abusar algo que ya corre con privilegios para llegar a `root`. →
+  [6 · Privilege Escalation](06-privesc.md)
 
 !!! tip "Dónde reforzar cada tema"
     Estos conceptos son justo las **categorías del curso** (Web, Cripto, Forense, Pwn…). El plan de

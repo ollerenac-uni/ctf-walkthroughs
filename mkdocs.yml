@@ -4,14 +4,6 @@ site_url: https://ollerenac-uni.github.io/ctf-walkthroughs/
 docs_dir: docs
 site_dir: site
 
-# Estas páginas (la cadena de explotación hasta root) no se publican en el sitio.
-# Se quedan en el repo pero MkDocs NO las construye: sus URLs devuelven 404 online.
-exclude_docs: |
-  layover/03-exploitation.md
-  layover/04-credenciales.md
-  layover/05-lateral.md
-  layover/06-privesc.md
-
 theme:
   name: material
   language: es
@@ -72,7 +64,10 @@ nav:
       - Tácticas:
           - "1 · Discovery": layover/01-discovery.md
           - "2 · Network Sniffing": layover/02-monitoreo.md
-      - "Tarea · Tu blog del walkthrough": layover/tarea.md
+          - "3 · Execution": layover/03-exploitation.md
+          - "4 · Credential Access": layover/04-credenciales.md
+          - "5 · Lateral Movement": layover/05-lateral.md
+          - "6 · Privilege Escalation": layover/06-privesc.md
   - "C2 · Web":
       - c2-web/index.md
       - "Conceptos (30 min)": c2-web/conceptos.md
