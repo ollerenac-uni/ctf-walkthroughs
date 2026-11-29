@@ -81,11 +81,23 @@ En esta clase usamos **HackTheBox** porque Layover reside ahí. Para practicar p
 HTB ([hackthebox.com](https://www.hackthebox.com/)) es una plataforma de laboratorios. Lo mínimo para
 ubicarte:
 
-1. **Crea cuenta** e inicia sesión.
-2. Entra a **Machines** (menú *Labs → Machines*): el catálogo de boot2root. Hay **activas** (valen puntos) y **retiradas** (con walkthrough oficial; requieren VIP).
-3. **Busca "Layover"** en el buscador de máquinas y abre su ficha.
-4. **Spawn / Join**: arranca tu instancia. HTB te asigna una **IP objetivo** (tipo `10.129.x.x`). Apúntala, la necesitas para todo lo demás.
-5. **Connection pack**: en el panel **Connect / Access** descargas tu archivo **`.ovpn`**: es tu llave para entrar a la red del lab (siguiente sección).
+1. **Crea cuenta** e inicia sesión en [hackthebox.com](https://www.hackthebox.com/).
+2. Entra a **HTB Labs** (el producto *Hands-on practice*; botón *Hack now* en la portada).
+3. Ya dentro, usa el **buscador** de arriba (*Search Labs*) y escribe "Layover": aparece **Layover · Machine**. (También está **Machines** en la barra lateral, pero el buscador es lo directo.)
+4. Abre su ficha y pulsa **Spawn / Join**: arranca tu instancia. HTB te asigna una **IP objetivo** (tipo `10.129.x.x`). Apúntala, la necesitas para todo lo demás.
+5. **Connection pack**: en **Connect** descargas tu archivo **`.ovpn`**: es tu llave para entrar a la red del lab (siguiente sección).
+
+Las máquinas **activas** son gratis; las **retiradas** (con walkthrough oficial) requieren VIP.
+
+<figure>
+  <img src="../assets/htb-labs.png" alt="Panel de HTB Labs: el buscador arriba y, en la barra lateral, Machines, Starting Point y demás">
+  <figcaption>HTB Labs: el buscador está arriba; en la barra lateral aparece Machines, Starting Point, etc.</figcaption>
+</figure>
+
+<figure>
+  <img src="../assets/htb-buscar-layover.png" alt="Buscador de HTB Labs mostrando 'Layover · Machine' al escribir layover">
+  <figcaption>Al escribir "layover" en el buscador aparece la máquina Layover.</figcaption>
+</figure>
 
 !!! note "Alternativa sin VPN: Pwnbox"
     HTB ofrece **Pwnbox**, una máquina de pentesting (Parrot OS) en el navegador, ya conectada al lab
