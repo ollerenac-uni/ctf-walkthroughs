@@ -82,7 +82,7 @@ dpkg -s cups-daemon | grep Version   # → Version: 2.4.16-...
 !!! info "Por qué funciona"
     Un proceso privilegiado (cupsd root) hace una acción (escribir un archivo) **en tu nombre**,
     **sin verificar** si deberías poder hacerla. Tú "engañas" al diputado para que use SUS
-    privilegios. (Detalle a fondo en `vulnerabilidades-explicadas.md`.)
+    privilegios.
 
     `/etc/sudoers.d/` es el blanco perfecto: sudo lee **todos** los archivos de ese directorio como
     reglas, y `NOPASSWD: ALL` = root instantáneo. Otros blancos clásicos de escritura-como-root:

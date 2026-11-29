@@ -29,7 +29,6 @@ sudo openvpn machines_us-4.ovpn
 ??? note "Incidencia real de esta sesión"
     El primer `.ovpn` se quedaba en `TLS handshake failed` por el camino **UDP 1337**. Se
     resolvió cambiando a otro servidor / a **TCP 443** (443 es HTTPS: ninguna red lo bloquea).
-    Detalle en `logs/vpn_connectivity.md`.
 
 ??? bug "Diagnóstico real: la VPN dice *Completed* pero no llego a la máquina"
     **Síntoma.** La VPN conecta sin error (`Initialization Sequence Completed`), pero RDP falla:
