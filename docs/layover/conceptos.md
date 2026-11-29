@@ -1,22 +1,25 @@
-# Conceptos necesarios · Layover (C1 · Introducción a CTFs)
+# Conceptos necesarios · Intro a CTFs
 
 Esta es la clase **introductoria** del curso. Antes de resolver tu primer boot2root (**Layover**, en
 HackTheBox) conviene tener claro qué es un CTF, dónde se juega y, sobre todo, cómo conectas tu
-máquina de ataque al laboratorio. No es la solución del reto: es la base sobre la que se apoya todo
+máquina de ataque al laboratorio. 
+
+No es la solución del reto: es la base sobre la que se apoya todo
 lo demás.
 
-!!! info "Cómo usar esta página"
+<!-- !!! info "Cómo usar esta página"
     La primera vez, léela completa. Después úsala como referencia: si no entiendes un término en una
     táctica, búscalo aquí. La parte no publicada ([Tarea](tarea.md)) se describe solo a nivel de
-    concepto, no de procedimiento.
+    concepto, no de procedimiento. -->
 
 ## 1 · ¿Qué es un CTF?
 
-**Capture The Flag**: un juego de seguridad donde resuelves retos y, al lograrlo, obtienes una
-**flag** (una cadena, p. ej. `HTB{...}`, o el contenido de un archivo `user.txt`) que demuestra que
-lo conseguiste. La flag es la prueba; lo que importa es el razonamiento del camino.
+**Capture The Flag**: un juego de seguridad donde resuelves retos y, al lograrlo, obtienes una **flag** (una cadena de caracteres, p. ej. `HTB{...}`, o el contenido de un archivo `user.txt`) que demuestra que
+lo conseguiste. 
 
-Tres formatos que te encontrarás:
+La flag es la prueba; lo que importa es el razonamiento del camino.
+
+Tres formatos de ejercicios CTF que te encontrarás:
 
 | Formato | En qué consiste | Ejemplo |
 |---|---|---|
@@ -24,13 +27,17 @@ Tres formatos que te encontrarás:
 | **Boot2root** | una máquina completa que comprometes de principio a fin: de un punto de entrada hasta `root`/`Administrator` | **HTB Layover** (esta clase) |
 | **Attack/Defense** | por equipos: defiendes tus servicios mientras atacas los del rival | CTFs presenciales avanzados |
 
-Layover es **boot2root**: entras con pocas pistas y vas encadenando **tácticas** (recon → sniffing →
-explotación → credenciales → lateral → privesc) hasta el control total. Suele haber **dos flags**:
-`user.txt` (usuario sin privilegios) y `root.txt` (control total).
+El CTF de la clase Intro es Layover, el cual es un **boot2root**: entras con pocas pistas y vas encadenando **tácticas** hasta el control total. Referencia [MITRE ATT&CK](https://attack.mitre.org/):
+
+`recon → sniffing → explotación → credenciales → lateral → privesc`
+
+Suele haber **dos flags**: 
+
+- `user.txt` (usuario sin privilegios) y 
+- `root.txt` (control total).
 
 !!! warning "Legalidad"
-    Solo atacas máquinas que te **autorizan** explícitamente (el laboratorio de HTB, tu propio
-    equipo). Lanzar estas técnicas contra sistemas ajenos es **ilegal**. El CTF es el entorno
+    En un CTF, solo atacas máquinas que te **autorizan** explícitamente (el laboratorio de HTB, tu propio equipo). Lanzar estas técnicas contra sistemas ajenos es **ilegal**. El CTF es el entorno
     autorizado para practicarlas.
 
 ## 2 · Plataformas de CTF (y cuáles son gratis)
@@ -45,8 +52,8 @@ explotación → credenciales → lateral → privesc) hasta el control total. S
 | **[VulnHub](https://www.vulnhub.com/)** | VMs vulnerables para descargar (`.ova`) | gratis; necesitas un hipervisor |
 | **[PortSwigger Web Security Academy](https://portswigger.net/web-security)** | labs web guiados | gratis (teoría + labs) |
 
-En esta clase usamos **HackTheBox** porque Layover vive ahí. Para practicar por tu cuenta,
-**picoCTF** y **TryHackMe** son los más amables para empezar.
+En esta clase usamos **HackTheBox** porque Layover reside ahí. Para practicar por tu cuenta,
+**picoCTF** y **TryHackMe** son los más "amables" para empezar.
 
 !!! note "Dos formas de acceder al objetivo"
     En casi todas (picoCTF, HackTheBox, TryHackMe, Root-Me, PortSwigger) el objetivo está **alojado**:
@@ -75,13 +82,10 @@ HTB ([hackthebox.com](https://www.hackthebox.com/)) es una plataforma de laborat
 ubicarte:
 
 1. **Crea cuenta** e inicia sesión.
-2. Entra a **Machines** (menú *Labs → Machines*): el catálogo de boot2root. Hay **activas** (puntúan)
-   y **retiradas** (con walkthrough oficial; requieren VIP).
+2. Entra a **Machines** (menú *Labs → Machines*): el catálogo de boot2root. Hay **activas** (valen puntos) y **retiradas** (con walkthrough oficial; requieren VIP).
 3. **Busca "Layover"** en el buscador de máquinas y abre su ficha.
-4. **Spawn / Join**: arranca tu instancia. HTB te asigna una **IP objetivo** (tipo `10.129.x.x`).
-   Apúntala, la necesitas para todo lo demás.
-5. **Connection pack**: en el panel **Connect / Access** descargas tu archivo **`.ovpn`**: es tu
-   llave para entrar a la red del lab (siguiente sección).
+4. **Spawn / Join**: arranca tu instancia. HTB te asigna una **IP objetivo** (tipo `10.129.x.x`). Apúntala, la necesitas para todo lo demás.
+5. **Connection pack**: en el panel **Connect / Access** descargas tu archivo **`.ovpn`**: es tu llave para entrar a la red del lab (siguiente sección).
 
 !!! note "Alternativa sin VPN: Pwnbox"
     HTB ofrece **Pwnbox**, una máquina de pentesting (Parrot OS) en el navegador, ya conectada al lab
