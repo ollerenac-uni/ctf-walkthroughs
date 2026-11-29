@@ -1,3 +1,8 @@
+---
+hide:
+  - toc
+---
+
 # CTF Walkthroughs
 
 Colección de walkthroughs centrados en cómo se construye la solución de una CTF: el razonamiento
