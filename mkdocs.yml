@@ -11,7 +11,6 @@ theme:
     text: JetBrains Mono
     code: JetBrains Mono
   features:
-    - navigation.tabs
     - navigation.indexes
     - navigation.top
     - navigation.footer
