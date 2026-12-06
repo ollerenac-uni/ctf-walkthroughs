@@ -204,12 +204,48 @@ BSS 02:00:00:00:00:00(on wlan2)
 - El SSID (Service Set Identifier) -> el WiFi al cual conectarnos?
 - El canal es 6 -> [qué es este canal?](https://en.wikipedia.org/wiki/List_of_WLAN_channels)
 
-
-Intentamos asociarla a mano. Los errores dicen algo:
+Otra forma de encontrar la lista de redes WiFi:
 
 ```bash
-iw dev wlan2 connect "HTB International WiFi"
-dhclient wlan2
+$ nmcli dev wifi list ifname wlan2
+IN-USE  BSSID              SSID                    MODE   CHAN  RATE       SIGN>
+        02:00:00:00:00:00  HTB International WiFi  Infra  6     54 Mbit/s  100 >
+```
+
+Bueno, ahora a conectarse vía CLI:
+
+```bash
+$ nmcli dev wifi connect "HTB International WiFi" ifname wlan2
+Device 'wlan2' successfully activated with '32e4e874-753b-480b-b2b3-d8f0c233099f'.
+```
+
+Verificamos información de la conexión:
+
+```bash
+$ iw dev wlan2 link
+Connected to 02:00:00:00:00:00 (on wlan2)
+	SSID: HTB International WiFi
+	freq: 2437.0
+	RX: 44146 bytes (494 packets)
+	TX: 17439 bytes (168 packets)
+	signal: -30 dBm
+	rx bitrate: 54.0 MBit/s
+	tx bitrate: 54.0 MBit/s
+	bss flags: short-slot-time
+	dtim period: 2
+	beacon int: 100
+```
+
+¿Qué dirección IP hemos obtenido en `wlan2`?
+
+```bash
+$ ip a show wlan2
+6: wlan2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 02:00:00:00:02:00 brd ff:ff:ff:ff:ff:ff
+    inet 10.13.37.182/24 brd 10.13.37.255 scope global dynamic noprefixroute wlan2
+       valid_lft 43174sec preferred_lft 43174sec
+    inet6 fe80::590b:fc07:adfb:c776/64 scope link noprefixroute 
+       valid_lft forever preferred_lft forever
 ```
 
 - **`Operation already in progress (-114)`** → un **gestor de conexión del sistema** ya está
