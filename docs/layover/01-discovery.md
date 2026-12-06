@@ -170,18 +170,46 @@ arp -a          # vecinos conocidos
 **Levantar la WiFi** — las interfaces están caídas, así que subimos `wlan2` y escaneamos qué hay:
 
 ```bash
-ip link set wlan2 up
-iw dev wlan2 scan | grep SSID
+sudo ip link set wlan2 up
+sudo iw dev wlan2 scan | grep SSID
 #   SSID: HTB International WiFi      ← hay una red a la vista
 ```
+
+Analicemos el resultado del `sudo iw dev wlan2 scan`:
+```bash
+contractor@airside-ws01:~$ sudo iw dev wlan2 scan 
+BSS 02:00:00:00:00:00(on wlan2)
+	last seen: 4147.526s [boottime]
+	TSF: 1796575192159854 usec (20793d, 16:39:52)
+	freq: 2437.0
+	beacon interval: 100 TUs
+	capability: ESS ShortSlotTime (0x0401)
+	signal: -30.00 dBm
+	last seen: 0 ms ago
+	Information elements from Probe Response frame:
+	SSID: HTB International WiFi                            <<<<<< El SSID
+	Supported rates: 1.0* 2.0* 5.5* 11.0* 6.0 9.0 12.0 18.0 
+	DS Parameter set: channel 6                             <<<<<< Canal 6
+	ERP: Barker_Preamble_Mode
+	Extended supported rates: 24.0 36.0 48.0 54.0 
+	Supported operating classes:
+		 * current operating class: 81
+	Extended capabilities:
+		 * Extended Channel Switching
+		 * Multiple BSSID
+		 * SSID List
+		 * Operating Mode Notification
+```
+
+- El SSID (Service Set Identifier) -> el WiFi al cual conectarnos?
+- El canal es 6 -> [qué es este canal?](https://en.wikipedia.org/wiki/List_of_WLAN_channels)
+
 
 Intentamos asociarla a mano. Los errores dicen algo:
 
 ```bash
 iw dev wlan2 connect "HTB International WiFi"
-# command failed: Operation already in progress (-114)
 dhclient wlan2
-# Command 'dhclient' not found
 ```
 
 - **`Operation already in progress (-114)`** → un **gestor de conexión del sistema** ya está
