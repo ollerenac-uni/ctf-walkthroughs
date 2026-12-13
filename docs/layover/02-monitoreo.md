@@ -141,143 +141,84 @@ tshark -r air.pcap -q -z io,phs           # protocol hierarchy statistics
 
 **Extraer las credenciales**
 
-*Paso 1 — ¿qué peticiones hubo y a dónde?*
+Ya sabes que hay `POST` por HTTP en claro. Ahora identifica el flujo del login y léelo entero.
+
+*Paso 1 — ¿qué peticiones hubo, y en qué stream?*
+
+Lista las peticiones HTTP, pero añade la columna **`tcp.stream`**: el número con que tshark etiqueta
+cada conexión TCP, y el que necesitarás para seguir una.
 
 ```bash
 tshark -r air.pcap -Y http.request \
-       -T fields -e ip.src -e http.request.method -e http.host -e http.request.uri
+       -T fields -e tcp.stream -e ip.src -e ip.dst -e http.request.method -e http.host -e http.request.uri
 ```
 ```text
-10.13.37.132  POST  portal.international.htb  /miles/login.php
-10.13.37.182  GET   wifi.international.htb    /
-10.13.37.132  POST  portal.international.htb  /miles/login.php
-10.13.37.182  GET   wifi.international.htb    /
-10.13.37.132  POST  portal.international.htb  /miles/login.php
-10.13.37.182  GET   wifi.international.htb    /
+0  10.13.37.182   10.13.37.1    GET   wifi.international.htb    /
+1  10.13.37.132   10.13.37.10   POST  portal.international.htb  /miles/login.php
+2  10.13.37.132   10.13.37.10   POST  portal.international.htb  /miles/login.php
+3  10.13.37.182   10.13.37.1    GET   wifi.international.htb    /
 ```
 
-- **`.132` → 3 × `POST`** a `/miles/login.php`, **sin `GET` previo** → postea directo, en bucle.
-- **`.182` (tú) → `GET` a `wifi.international.htb/`** → es **tu** carga de la página de bienvenida,
-  no el login. Nada que ver con las credenciales.
+- Los streams **1 y 2** son **`POST` de `.132` a `.10`** sobre `/miles/login.php`: esos son los logins.
+- Los streams **0 y 3** son **tus** `GET` a la página de bienvenida (`.182`). Nada que ver con las credenciales.
+- Los `POST` llegan **sin `GET` previo** del formulario: el cliente postea directo. Pista de que no es
+  un navegador (lo confirma el `User-Agent` en el paso siguiente).
 
-→ El objetivo son esos **3 POST de `.132`**.
+→ Vale la pena seguir uno de esos streams de login.
 
-*Paso 2 — ¿puedes ver el HTML del formulario?* (depende de la captura)
+*Paso 2 — seguir el stream y leerlo entero*
 
-Vuelca los cuerpos HTTP a archivos y mira qué salió:
+Sigue el stream 2 y míralo como texto:
 
 ```bash
-tshark -r air.pcap --export-objects http,./http_obj
-ls ./http_obj/
+tshark -r air.pcap -q -z follow,tcp,ascii,2 | head -30
 ```
 ```text
-%2f   %2f(1)   %2f(2)            #  2150 B → respuestas a tu GET de wifi.international.htb/
-login(1).php  login(3).php …     #  7589 B → respuestas del portal al POST (página post-login)
-login.php  login(2).php …        #    39 B → ¡los CUERPOS de los POST! (Content-Length: 39)
-```
-
-Dos lecturas:
-
-- **No está el HTML del formulario de login.** El bot nunca hizo `GET /miles/login.php`, así que su
-  `<form>` no viajó por el aire → `grep '<form'` **no lo encuentra**. Tu grep vacío estaba en lo cierto.
-- **Pero los ficheros de 39 B son el cuerpo del POST** → atajo directo a las credenciales:
-  ```bash
-  cat ./http_obj/login.php        # el de 39 bytes
-  # username=jenny&password=Fl1ghtDeck2026!
-  ```
-
-!!! tip "El grep vacío te dice algo"
-    Que no haya `<form>` no es un fallo: **el cliente posteó directo** (lo confirma el `User-Agent` del
-    Paso 3). Cuando no hay HTML, los nombres de los campos los lees del **propio cuerpo del POST**,
-    que es autoexplicativo (`username=…&password=…`). El HTML es un atajo *cuando está*.
-
-*Paso 3 — ¿dónde están exactamente las credenciales? → en el cuerpo del POST*
-
-Disecciona **un** POST a fondo:
-
-```bash
-tshark -r air.pcap -Y 'http.request.method == "POST"' -O http
-```
-```text
+Node 0: 10.13.37.132:57896          ← cliente (puerto alto y aleatorio)
+Node 1: 10.13.37.10:80              ← servidor (nginx del portal, puerto 80)
+211
 POST /miles/login.php HTTP/1.1
 Host: portal.international.htb
-User-Agent: curl/8.5.0                 ← ¡el "bot" es curl! → postea directo, sin form
+User-Agent: curl/8.5.0              ← el cliente es curl: un script, no un navegador
 Content-Length: 39
 Content-Type: application/x-www-form-urlencoded
-    File Data: 39 bytes                ← AQUÍ está el cuerpo = las credenciales
-HTML Form URL Encoded: application/x-www-form-urlencoded
+
+username=jenny&password=Fl1ghtDeck2026!     ← las credenciales, en claro
+    1448
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+...
+1da5
+<!DOCTYPE html> ...
+<title>HTB Airways Miles … Jenny Crawford</title>    ← el portal saluda como Jenny: el login entró
 ```
 
-- **¿Dónde están?** En el **cuerpo del POST**: eso que sale como **`File Data: 39 bytes`** bajo
-  `HTML Form URL Encoded`. Ese campo es **`http.file_data`**. `-O http` confirma que **existe**
-  (39 bytes url-encoded) pero **no lo imprime** → por eso hay que extraerlo (Paso 4).
-- **¿Un POST cualquiera?** No: son **3 POST idénticos** a `/miles/login.php`, cuerpo de 39 B cada
-  uno → el bot (`curl`) en bucle. Los tres llevan **lo mismo**; cualquiera vale.
-- **`User-Agent: curl/8.5.0`** = prueba dura de que es un **script**, no un navegador → por eso no
-  hubo `GET` ni HTML del formulario.
+En una sola vista tienes las **dos** mitades: el **cuerpo del POST** con `username` y `password`, y la
+**respuesta** del servidor que **confirma** que la credencial es válida (te devuelve la página de Jenny
+Crawford). No solo capturaste algo que parece una credencial: ves que funciona.
 
-??? question "¿Qué es `http.file_data` y de dónde sale? (clic)"
-    Son **dos capas** distintas; no las confundas:
+??? note "Leer la salida del follow (los números sueltos)"
+    - **`Node 0` / `Node 1`** son los dos extremos. Los distingues por el puerto: `:80` es el servidor;
+      el puerto alto y aleatorio (`57896`) es el cliente.
+    - **`211` y `1448`** los pone tshark: son los **bytes de cada bloque** de datos. Los del servidor
+      van indentados (con un tab) para marcar la dirección.
+    - **`1da5` es distinto**: tiene letras, así que es **hexadecimal**, y es parte de la **respuesta
+      HTTP**, no una anotación de tshark. Aparece porque la cabecera dice `Transfer-Encoding: chunked`:
+      el cuerpo se manda en trozos y cada uno lleva su tamaño en hex delante (`1da5` = 7589 bytes).
+    - El `head -30` solo recorta la salida; el HTML es largo.
 
-    - **El concepto (HTTP):** una petición es *línea de petición + cabeceras + (opcional) cuerpo*. Aquí
-      las **cabeceras se autodocumentan**: `Content-Length: 39` dice que **hay** un cuerpo de 39 B, y
-      `Content-Type: application/x-www-form-urlencoded` dice **cómo** está codificado. El cuerpo es lo
-      que envió el formulario. Esto lo define la **especificación de HTTP**.
-    - **El nombre del campo (Wireshark):** `http.file_data` **no** es un término de HTTP → es la
-      **etiqueta que tshark/Wireshark** le ponen a ese cuerpo en su disección. Pertenece al
-      *namespace de Wireshark*, no al protocolo.
+??? question "Alternativa para scripting: extraer solo el cuerpo del POST"
+    Si quieres el dato sin el resto de la conversación (por ejemplo dentro de un script), saca directo
+    el cuerpo del POST. tshark lo entrega en **hex**, porque `http.file_data` es un campo de bytes:
 
-    **¿Hace falta irse a internet?** No para entenderlo (el propio `-O http` te lo enseña), pero si
-    quieres la **fuente autoritativa de cada capa**:
+    ```bash
+    tshark -r air.pcap -Y 'http.request.method == "POST"' -T fields -e http.file_data | head -1 | xxd -r -p
+    # username=jenny&password=Fl1ghtDeck2026!
+    ```
 
-    - el **campo** → pregúntaselo a la herramienta: `tshark -G fields | grep http.file_data` (su
-      catálogo oficial de campos), o la *Wireshark Display Filter Reference*.
-    - el **concepto** (cuerpo y cabeceras) → la spec de HTTP (**RFC 9110**).
-
-    Mismo principio que con `modinfo` / los registros: **el valor vive en un namespace con dueño →
-    pregúntale al dueño.**
-
-*Paso 4 — extraer y decodificar*
-
-Primero saca el cuerpo crudo. Sale en **hex**, y hay **3 líneas idénticas** (los 3 POST del bot):
-
-```bash
-tshark -r air.pcap -Y 'http.request.method == "POST"' -T fields -e http.file_data
-```
-```text
-757365726e616d653d6a656e6e792670617373776f72643d466c316768744465636b3230323621
-757365726e616d653d6a656e6e792670617373776f72643d466c316768744465636b3230323621
-757365726e616d653d6a656e6e792670617373776f72643d466c316768744465636b3230323621
-```
-
-Ahora decodifica **uno** (los tres son iguales):
-
-```bash
-tshark -r air.pcap -Y 'http.request.method == "POST"' -T fields -e http.file_data \
-       | head -1 | xxd -r -p
-# username=jenny&password=Fl1ghtDeck2026!
-```
-
-!!! note "¿Por qué `head -1`?"
-    Ves las **3** líneas de hex arriba (los 3 POST idénticos). Sin `head -1`, `xxd -r -p` las
-    concatenaría y verías la credencial repetida 3×. Con `head -1` decodificas solo el primero.
-
-??? question "¿Por qué `xxd -r -p`? (el hex y su vuelta) — clic"
-    `-T fields -e http.file_data` **no** imprime texto: `http.file_data` es un campo de **bytes**, y
-    tshark los representa como una **cadena hexadecimal continua** →
-    `757365726e616d653d6a656e6e79…`. Para leerla hay que convertir ese hex de vuelta a texto:
-
-    - **`xxd`** por defecto hace un *hexdump*: **bytes → hex**.
-    - **`-r`** = **reverse**: lo contrario, **hex → bytes**.
-    - **`-p`** = **plain** (postscript): una **tira continua de hex, sin offsets de dirección ni
-      columna ASCII**. Es justo el formato que suelta tshark; **sin `-p`**, `xxd -r` esperaría el
-      formato clásico (con direcciones) y no decodificaría bien.
-
-    `xxd -r -p` = *"toma esta tira de hex plana y devuélvemela como bytes"* →
-    `username=jenny&password=Fl1ghtDeck2026!`.
-
-    Atajo: `tshark … -e http.file_data | xxd -r -p` es la forma habitual; también podrías añadir
-    `| tr '&' '\n'` para ver cada campo en su línea.
+    - **`head -1`**: hay un POST por cada entrega del bot; con esto decodificas solo uno.
+    - **`xxd -r -p`**: convierte el hex de vuelta a texto. `-r` = *reverse* (hex → bytes), `-p` =
+      *plain* (tira continua de hex sin offsets), que es justo el formato que suelta tshark.
 
 ## 2.4 · Conclusión
 
