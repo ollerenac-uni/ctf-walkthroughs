@@ -40,11 +40,11 @@ Monitoreamos justamente para **comprobarlo**.
 El modo monitor solo sirve si estás **en el mismo canal** que la red objetivo (si no, no oyes nada):
 
 ```bash
-iw dev wlan2 info | grep channel      # ¿en qué canal está la red?
-ip link set wlan3 down
-iw dev wlan3 set type monitor
-ip link set wlan3 up
-iw dev wlan3 set channel <N>          # el mismo canal que wlan2
+iw dev wlan2 info | grep channel      # ¿en qué canal está la red? (lectura: no necesita root)
+sudo ip link set wlan3 down
+sudo iw dev wlan3 set type monitor
+sudo ip link set wlan3 up
+sudo iw dev wlan3 set channel <N>     # el mismo canal que wlan2
 
 tshark -i wlan3 -w air.pcap           # captura cruda (unos minutos)
 ```
