@@ -98,6 +98,12 @@
         `Craft::$app->getSecurity()->encryptByKey()` (que es el `yii\base\Security` de Yii2) con la
         `CRAFT_SECURITY_KEY` como llave. **(3)** descifrar es el **inverso**:
         `Security::decryptByKey(base64_decode($blob), $key)`, con la misma key. Eso **es** `decrypt.php`.
+        **(4)** ¿por qué un PHP y no `openssl` o Python? Porque no es AES genérico: `encryptByKey` arma
+        un formato propio (sal + HMAC + IV + cifrado, luego base64) y solo su función par,
+        `decryptByKey`, sabe desarmarlo byte por byte. Reimplementarlo en otro lenguaje se puede, pero
+        es inútil cuando la función exacta ya está instalada en `/var/www/portal/vendor`. No es "tiene
+        que ser PHP", es "tiene que ser `decryptByKey`"; como esa función vive en PHP dentro del box,
+        corres PHP en el box.
 
     **(a)** Crea `decrypt.php` con un editor (`nano decrypt.php`). Es **PHP**:
     ```php
