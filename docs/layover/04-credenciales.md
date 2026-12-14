@@ -91,19 +91,33 @@
     abre con la función nativa de Yii.
 
     ??? question "¿Cómo sabes que el script de descifrado es ESE? (clic)"
-        No se adivina, se **deduce**: **(1)** es *cifrado*, no *hash*. Un hash es irreversible, pero
-        esto es un blob base64 y la app necesita la contraseña **en claro** para enviar correo → tiene
-        que ser cifrado **reversible**. **(2)** ¿quién lo cifró? la propia app: léelo en su código por
-        el RCE con `RCE 'grep -rn encryptByKey /var/www/portal --include=*.php'` → verás que usa
-        `Craft::$app->getSecurity()->encryptByKey()` (que es el `yii\base\Security` de Yii2) con la
-        `CRAFT_SECURITY_KEY` como llave. **(3)** descifrar es el **inverso**:
-        `Security::decryptByKey(base64_decode($blob), $key)`, con la misma key. Eso **es** `decrypt.php`.
-        **(4)** ¿por qué un PHP y no `openssl` o Python? Porque no es AES genérico: `encryptByKey` arma
-        un formato propio (sal + HMAC + IV + cifrado, luego base64) y solo su función par,
-        `decryptByKey`, sabe desarmarlo byte por byte. Reimplementarlo en otro lenguaje se puede, pero
-        es inútil cuando la función exacta ya está instalada en `/var/www/portal/vendor`. No es "tiene
-        que ser PHP", es "tiene que ser `decryptByKey`"; como esa función vive en PHP dentro del box,
-        corres PHP en el box.
+        No se adivina, se **deduce** y se **confirma leyendo el código**, que para eso tienes el RCE.
+
+        **(1) Es cifrado, no hash.** La app necesita la contraseña en claro para autenticarse al SMTP,
+        así que el valor tiene que ser reversible. Un hash no se puede deshacer, no serviría.
+
+        **(2) ¿Quién lo cifró y con qué?** No lo adivinas: grepeas el **nombre del ajuste**, lo único
+        que conoces con certeza, y caes en el código de la propia app que lo maneja:
+        ```bash
+        RCE 'grep -rn "mailRelayPassword" /var/www/portal --include=*.php'
+        ```
+        ```text
+        /var/www/portal/modules/htbairways/console/controllers/MilesController.php:90:   * `mailRelayPassword` is a security-key-encrypted blob (base64). Decrypt it
+        /var/www/portal/modules/htbairways/console/controllers/MilesController.php:103:  ->decryptByKey(base64_decode($kv['mailRelayPassword']), $securityKey);
+        ```
+        Dos regalos en una: un comentario de los propios desarrolladores que lo etiqueta como
+        "security-key-encrypted blob (base64)", y la línea real que lo descifra. Esa línea 103 te lo
+        da todo: `base64_decode` primero, luego `decryptByKey`, con `$securityKey` (la
+        `CRAFT_SECURITY_KEY` del `.env`) como llave. No hay nada que adivinar, está escrito ahí.
+
+        **(3) Descifrar es replicar esa línea.** El inverso ya lo escribió la app:
+        `decryptByKey(base64_decode($blob), $key)`. Lo copias a un `decrypt.php` que ejecutas tú.
+
+        **(4) ¿Por qué un PHP y no `openssl` o Python?** Porque no es AES genérico: `encryptByKey`
+        arma un formato propio (sal + HMAC + IV + cifrado, luego base64) y solo su función par
+        `decryptByKey` sabe desarmarlo byte por byte. Reimplementarlo en otro lenguaje se puede, pero
+        es inútil cuando la función exacta ya está en `/var/www/portal/vendor`. No es "tiene que ser
+        PHP", es "tiene que ser `decryptByKey`"; como vive en PHP dentro del box, corres PHP en el box.
 
     **(a)** Crea `decrypt.php` con un editor (`nano decrypt.php`). Es **PHP**:
     ```php
