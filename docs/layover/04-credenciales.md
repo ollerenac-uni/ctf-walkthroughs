@@ -128,6 +128,14 @@
     echo (new yii\base\Security)->decryptByKey(base64_decode($c), $key), "\n";
     ```
 
+    ??? note "¿De dónde sale el `require` del autoloader?"
+        `decryptByKey` es de la librería Yii (instalada con Composer), no de PHP. Para usar una clase
+        de una librería hay que cargar antes el autoloader de Composer, que siempre está en
+        `vendor/autoload.php`. El código de la app no lo pone porque Craft ya lo carga al arrancar; tu
+        script corre por fuera de ese arranque, así que lo cargas tú. La ruta sale de la raíz de la app
+        (`/var/www/portal`, por el `pwd` y el `.env`), y el grep de antes la confirma: la librería vive
+        en `/var/www/portal/vendor/yiisoft/yii2/...`.
+
     **(b)** Codifícalo en base64 y deja que el RCE lo ejecute en el servidor (se envía a `php` por una
     tubería; sin archivos temporales ni comillas conflictivas):
     ```bash
