@@ -213,41 +213,147 @@ como algo con poder:
 - como **HTML / JavaScript en el navegador** → **XSS**
 - como **identidad o permiso** → **APIs: JWT / IDOR**
 
-Si entiendes esto, las tres familias son variaciones del **mismo error**: mezclar **datos** con
-**código** o con **identidad**.
+Debajo hay dos subpatrones. Distinguirlos explica por qué JWT e IDOR van juntos:
+
+- Datos leídos como **código** → SQLi y XSS. Es **inyección**.
+- Datos leídos como **identidad** → JWT e IDOR. Es **control de acceso**. Por eso
+  se agrupan en APIs.
+
+<div style="height: 360px"></div>
+
+Cómo se detecta: manda algo que, si cruza como código o identidad, se delate.
+
+| Si sospechas… | Mandas… | Se delata si… |
+|---|---|---|
+| SQL | una comilla `'` | la página rompe o cambia |
+| HTML/JS | un marcador (`<b>`, texto único) | aparece sin escapar |
+| identidad | toqueteas el token o el id | te deja ver o ser a otro |
+
+Las tres familias son el mismo error: mezclar datos con código o con identidad.
 
 ## 4 · SQLi
 
-- El input entra en una **consulta SQL** sin separar datos de código.
+El input entra en una **consulta SQL** sin separar datos de código. Es el subpatrón
+de **código** de la sección 3: tu dato se lee como SQL.
+
+Primero detectas, luego explotas:
+
+- **Señal:** una comilla `'` rompe la página o cambia el comportamiento.
 - **Bypass de login:** `' OR 1=1 -- ` vuelve el `WHERE` siempre-verdadero.
 - **UNION:** pegar un `UNION SELECT` para leer **otras tablas** (usuarios, hashes).
 - **Blind:** sin ver el resultado directo; se infiere por **booleano** o por **tiempo**.
-- **Señal:** una comilla `'` rompe la página o cambia el comportamiento.
+
+Causa raíz: la app **concatena** tu input en la consulta. El arreglo son las
+**consultas parametrizadas** (prepared statements): mandan datos y código por
+canales separados, así el input nunca se interpreta como SQL.
+
+<div style="height: 360px"></div>
+
+??? question "¿Por qué una comilla delata la inyección?"
+    La app construye algo como `SELECT * FROM users WHERE user = '<tu_input>'`. Tu
+    `'` cierra la cadena antes de tiempo; lo que sigue queda como SQL suelto y mal
+    formado → error o cambio de comportamiento. Si una comilla altera la
+    respuesta, tu dato se está leyendo como código, no como texto. Esa es la
+    confirmación.
 
 ## 5 · XSS
 
-- El input se **refleja en el HTML/JS** y se ejecuta en el navegador de **otra víctima**.
-- Tipos: **reflejado** (en la respuesta inmediata), **almacenado** (guardado y servido a otros),
-  **DOM** (en el JavaScript del cliente).
-- Impacto típico: **robar la cookie de sesión** → suplantar al usuario.
-- **Señal:** tu input aparece *tal cual* en la página, sin escapar.
+El input se **refleja en el HTML/JS** y se ejecuta en el navegador de **otra
+víctima**. Es el subpatrón de **código** de la sección 3, como SQLi, pero aquí el
+código cruza de vuelta al navegador, no a la BD.
+
+Primero detectas, luego explotas:
+
+- **Señal:** un marcador (`<b>abc</b>`, texto único) aparece tal cual, sin escapar.
+- **Tipos, según quién escribe tu input:**
+    - **reflejado:** el servidor lo devuelve en la respuesta inmediata.
+    - **almacenado:** el servidor lo guarda y lo sirve a otros.
+    - **DOM:** el JavaScript del cliente lo escribe en la página.
+- **Impacto típico:** robar la cookie de sesión → suplantar al usuario. Funciona
+  igual en HTTPS: el script lee la cookie ya descifrada en el navegador (2.4).
+
+Causa raíz: meter input en el HTML/JS **sin escapar**. El arreglo es **escapar
+según el contexto** de salida (output encoding), con **CSP** como defensa en
+profundidad.
+
+<div style="height: 360px"></div>
+
+??? question "¿Por qué un marcador delata el XSS?"
+    Manda algo inocente que, si se interpreta como HTML, se note: `<b>abc</b>` o un
+    texto único. Mira el código fuente de la respuesta. Si tu marcador aparece
+    dentro de una etiqueta sin escapar (o se ve en negrita), tu input se está
+    leyendo como HTML, no como texto. Esa es la confirmación, antes de tirar
+    `<script>`.
 
 ## 6 · APIs: JWT e IDOR
 
-**JWT** — el token *es* tu identidad firmada:
+El otro subpatrón de la sección 3: datos leídos como **identidad o permiso**. Dos
+caras, según cómo atacan la identidad:
 
-- `header.payload.signature`, cada parte en base64url; el payload dice quién eres (`"sub":"user"`).
-- Fallos: **clave débil** (crackearla y re-firmar como `admin`), **`alg:none`** (sin firma).
-- **Señal:** una cookie/token con **tres partes** separadas por puntos.
+- **JWT** la **falsifica** (forjar o re-firmar el token).
+- **IDOR** la **abusa** (usar tu identidad legítima para pedir un recurso ajeno).
 
-**IDOR** — referencia directa sin control de acceso:
+### 6.1 · JWT: el token es tu identidad firmada
 
-- `/api/user/123` → cambias a `124` y ves datos de otro, porque **nadie comprueba que te pertenece**.
-- **Señal:** identificadores **predecibles** en la URL o el cuerpo (secuenciales, tu nombre…).
+`header.payload.signature`, cada parte en base64url. El payload dice quién eres
+(`"sub":"user"`) y va en claro: **datos firmados, no cifrados**. La firma es el
+único muro.
+
+Primero detectas, luego explotas:
+
+- **Señal:** un token con tres partes separadas por puntos.
+- **Clave débil:** crackeas el secreto y re-firmas como `admin`.
+- **`alg:none`:** el servidor acepta un token sin firma.
+
+Causa raíz: secreto débil o no fijar el algoritmo. Arreglo: secreto fuerte, fijar
+el algoritmo (rechazar `alg:none`), verificar siempre la firma.
+
+<div style="height: 360px"></div>
+
+??? question "¿Cómo deduces que puedes forjar el token?"
+    Decodifica el payload (es base64, se lee sin clave). Si dice tu rol o usuario y
+    la seguridad depende solo de la firma, el ataque es la firma: crackear el
+    secreto (clave débil) o colar `alg:none`. El payload público te dice qué
+    cambiar; la firma débil te deja cambiarlo.
+
+### 6.2 · IDOR: referencia directa sin control de acceso
+
+`/api/user/123` → cambias a `124` y ves datos de otro, porque **nadie comprueba
+que el recurso te pertenece**. Es el confused deputy: el servidor usa su autoridad
+en tu nombre sin verificar la propiedad.
+
+Primero detectas, luego explotas:
+
+- **Señal:** identificadores predecibles en la URL o el cuerpo (secuenciales, tu nombre…).
+- **Explotación:** cambias el id a uno vecino y pides.
+
+Causa raíz: confiar en el id del cliente sin comprobar propiedad. Arreglo:
+comprobar la **autorización en el servidor** (¿este recurso es tuyo?).
+
+<div style="height: 360px"></div>
+
+??? question "¿Cómo confirmas un IDOR?"
+    Cambia el id a uno vecino (`123` → `124`) y repite la petición. Si responde
+    200 con datos de otro usuario, no hay control de acceso: IDOR confirmado. Si
+    responde 403 o 404, el servidor sí comprueba la propiedad.
 
 ## 7 · Puente a los CTFs
 
-- Checklist mental para cualquier web: **¿dónde entra mi input?** y **¿como qué lo interpreta el
-  otro lado?** (consulta, marcado, identidad).
+Método de 4 pasos para cualquier web:
+
+1. **¿Dónde entra mi input?** Los cuatro sitios de 2.2: query string, cuerpo, headers, cookies.
+2. **¿Como qué lo interpreta el otro lado?** Consulta, marcado o identidad.
+3. **Detecta** con la sonda: manda algo que, si cruza, se delate.
+4. **Explota** la familia confirmada.
+
+Chuleta para el reto:
+
+| Ataque | Se interpreta como | Sonda | Dónde se explota |
+|---|---|---|---|
+| **SQLi** | consulta a la BD | comilla `'` | login bypass, UNION |
+| **XSS** | HTML / JS | marcador (`<b>`, texto único) | robar la cookie |
+| **JWT** | identidad firmada | token de 3 partes | re-firmar (clave débil, `alg:none`) |
+| **IDOR** | permiso sobre un recurso | id predecible | cambiar el id |
+
 - CTF1 (Easy) y CTF2 (intermedio) son estas familias **encadenadas** en una app real.
 - Antes de los retos, pasa por los **[mini-labs](mini-labs.md)**: una práctica corta por familia.

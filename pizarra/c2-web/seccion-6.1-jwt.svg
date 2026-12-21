@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" viewBox="0 0 680 350" role="img">
+<title>JWT: el payload se lee en claro y la firma es el unico muro</title>
+<desc>Un token JWT con tres partes: header, payload legible y firma. En el token recibido el payload dice admin false; en el token forjado se cambia a admin true y se re-firma con el secreto crackeado.</desc>
+<style>
+text{font-family:Arial,'DejaVu Sans',sans-serif}
+.ts{font-size:12px;fill:#5E5E5E}
+.th{font-size:14px;font-weight:500;fill:#2C2C2C}
+.c-gray>rect{fill:#EFEFEF;stroke:#5E5E5E}
+.c-amber>rect{fill:#FAEEDA;stroke:#854F0B}
+.c-red>rect{fill:#FCEBEB;stroke:#A32D2D}
+</style>
+<rect x="0" y="0" width="680" height="350" fill="#ffffff"/>
+<text class="th" x="40" y="30" style="font-size:18px">JWT: el payload se lee; la firma es el único muro</text>
+
+<text class="ts" x="60" y="82" style="font-size:13px">Token recibido</text>
+<g class="c-gray"><rect x="60" y="92" width="120" height="56" rx="8" stroke-width="0.5"/><text class="th" x="120" y="120" text-anchor="middle" dominant-baseline="central">header</text></g>
+<text class="th" x="190" y="120" text-anchor="middle" dominant-baseline="central" style="font-size:20px">.</text>
+<g class="c-amber"><rect x="205" y="92" width="215" height="56" rx="8" stroke-width="0.5"/><text class="th" x="312" y="113" text-anchor="middle" dominant-baseline="central">payload</text><text class="ts" x="312" y="132" text-anchor="middle" dominant-baseline="central">admin: false</text></g>
+<text class="th" x="430" y="120" text-anchor="middle" dominant-baseline="central" style="font-size:20px">.</text>
+<g class="c-red"><rect x="445" y="92" width="140" height="56" rx="8" stroke-width="0.5"/><text class="th" x="515" y="120" text-anchor="middle" dominant-baseline="central">firma</text></g>
+
+<text class="ts" x="60" y="198" style="font-size:13px">Token forjado (re-firmado con el secreto crackeado)</text>
+<g class="c-gray"><rect x="60" y="208" width="120" height="56" rx="8" stroke-width="0.5"/><text class="th" x="120" y="236" text-anchor="middle" dominant-baseline="central">header</text></g>
+<text class="th" x="190" y="236" text-anchor="middle" dominant-baseline="central" style="font-size:20px">.</text>
+<g class="c-amber"><rect x="205" y="208" width="215" height="56" rx="8" stroke-width="1.2"/><text class="th" x="312" y="229" text-anchor="middle" dominant-baseline="central">payload</text><text class="ts" x="312" y="248" text-anchor="middle" dominant-baseline="central" style="fill:#A32D2D">admin: true</text></g>
+<text class="th" x="430" y="236" text-anchor="middle" dominant-baseline="central" style="font-size:20px">.</text>
+<g class="c-red"><rect x="445" y="208" width="140" height="56" rx="8" stroke-width="0.5"/><text class="ts" x="515" y="236" text-anchor="middle" dominant-baseline="central">firma nueva</text></g>
+
+<text class="ts" x="40" y="300" style="font-size:13px">payload: se lee en claro (base64) → sabes qué cambiar.</text>
+<text class="ts" x="40" y="322" style="font-size:13px">firma: único muro (secreto). Si es débil, la re-firmas.</text>
+</svg>

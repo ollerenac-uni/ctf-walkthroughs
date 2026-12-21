@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" viewBox="0 0 680 310" role="img">
+<title>IDOR: cambiar el id devuelve datos ajenos con 200</title>
+<desc>Dos peticiones. La primera pide tu perfil con id 123 y responde 200. La segunda cambia el id a 124 y tambien responde 200 con el perfil de otro usuario, cuando deberia ser 403, porque el servidor no comprueba la propiedad.</desc>
+<style>
+text{font-family:Arial,'DejaVu Sans',sans-serif}
+.ts{font-size:12px;fill:#5E5E5E}
+.th{font-size:14px;font-weight:500;fill:#2C2C2C}
+.c-green>rect{fill:#EAF3DE;stroke:#3B6D11}
+.c-red>rect{fill:#FCEBEB;stroke:#A32D2D}
+</style>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="0" y="0" width="680" height="310" fill="#ffffff"/>
+<text class="th" x="40" y="30" style="font-size:18px">IDOR: cambias el id y ves datos ajenos</text>
+
+<text x="40" y="104" style="font-family:monospace;font-size:16px"><tspan fill="#444444">GET /api/user/</tspan><tspan fill="#3B6D11" font-weight="bold">123</tspan></text>
+<line x1="250" y1="98" x2="340" y2="98" stroke="#5E5E5E" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<g class="c-green"><rect x="350" y="76" width="260" height="44" rx="8" stroke-width="0.5"/><text class="th" x="480" y="98" text-anchor="middle" dominant-baseline="central">200 OK · tu perfil</text></g>
+
+<text x="40" y="184" style="font-family:monospace;font-size:16px"><tspan fill="#444444">GET /api/user/</tspan><tspan fill="#A32D2D" font-weight="bold">124</tspan></text>
+<line x1="250" y1="178" x2="340" y2="178" stroke="#5E5E5E" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<g class="c-red"><rect x="350" y="156" width="260" height="44" rx="8" stroke-width="0.5"/><text class="th" x="480" y="172" text-anchor="middle" dominant-baseline="central">200 · perfil AJENO</text><text class="ts" x="480" y="190" text-anchor="middle" dominant-baseline="central" style="fill:#A32D2D">debería ser 403</text></g>
+
+<text class="ts" x="40" y="250" style="font-size:13px">El servidor no comprueba la propiedad → 200 a un recurso que no es tuyo.</text>
+<text class="ts" x="40" y="272" style="font-size:13px">Si respondiera 403 o 404, habría control de acceso.</text>
+</svg>
