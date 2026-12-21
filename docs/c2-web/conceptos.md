@@ -34,6 +34,23 @@ HTTP (vale para ambos); si hablas de cifrado, HTTP vs HTTPS.
 - El navegador manda una **petición**, el servidor devuelve una **respuesta**. Una por una.
 - HTTP es **sin estado** (stateless): cada petición llega sola, el servidor no recuerda la anterior.
 
+Acciones típicas detrás de ese intercambio, según el método:
+
+| Acción | Método | Dónde va el dato |
+|---|---|---|
+| Ver una página | GET | — |
+| Buscar | GET | query string |
+| Login o enviar un formulario | POST | cuerpo |
+| Crear o actualizar vía API | PUT / PATCH | cuerpo |
+| Borrar vía API | DELETE | ruta o cuerpo |
+
+??? example "Stateless, en concreto"
+    Pides `/carrito` dos veces. HTTP, por sí solo, trata la segunda como si nunca
+    hubiera visto la primera: no sabe que ya añadiste un producto. Sin algo que te
+    identifique en cada petición, el carrito se pierde. Igual con el login: te
+    logueas, recargas, y sin la cookie el servidor te pide login otra vez. Por eso
+    hace falta la cookie o el token de 2.3.
+
 <div style="height: 360px"></div>
 
 ### 2.2 · Anatomía y métodos
@@ -70,12 +87,80 @@ Tu input entra por cuatro sitios: **query string**, **cuerpo**, **headers** y
     métodos, los headers y el cuerpo son iguales, así que la superficie de ataque
     es la misma. Por eso razonamos sobre "HTTP" a secas.
 
+??? note "¿Qué es un User-Agent?"
+    Un header que el navegador manda para decir qué es: navegador y sistema. Es
+    solo texto y editable. `curl` manda `curl/7.81.0`; lo cambias con
+    `-H "User-Agent: lo-que-sea"`. Que sea editable es la razón de que un header
+    también cuente como input no confiable.
+
+??? example "Práctica: ver dónde cae tu input (httpbin)"
+    httpbin devuelve dónde aterrizó cada dato, así ves los cuatro sitios.
+    Levántalo local para no exponer tu IP y trabajar offline:
+
+    ```bash
+    docker run -d --name httpbin -p 8080:80 kennethreitz/httpbin
+    ```
+
+    ```bash
+    curl "http://localhost:8080/get?q=hola"                          # query  -> "args"
+    curl -X POST http://localhost:8080/post -d "user=admin&pw=1234"  # cuerpo -> "form"
+    curl http://localhost:8080/headers -H "User-Agent: PRUEBA"       # header -> "headers"
+    curl http://localhost:8080/cookies -b "session=abc"              # cookie -> "cookies"
+    curl -X PUT http://localhost:8080/anything -d "x=1"              # método -> "method"
+    ```
+
+    En el navegador: DevTools (F12) → Network → clic en una petición →
+    "Copy as cURL" para repetirla en terminal. En Firefox, "Edit and Resend" para
+    tocarla y reenviarla.
+
+??? example "Práctica: capturar y seguir una sesión con Wireshark"
+    Necesitas una app con formulario de login y cookie de sesión. httpbin no sirve
+    aquí (no tiene login ni sesión). DVWA sí, y va sobre HTTP plano:
+
+    ```bash
+    docker run -d --name dvwa -p 8081:80 vulnerables/web-dvwa
+    ```
+
+    1. Abre `http://localhost:8081`. La primera vez te manda a `setup.php`: pulsa
+       "Create / Reset Database". Luego entra con `admin` / `password`.
+    2. En Wireshark, captura en Loopback (`lo`): el tráfico a `localhost:8081` pasa
+       por loopback. Filtro de captura opcional: `tcp port 8081`.
+    3. Filtro de visualización base: `http` (solo HTTP). Solo peticiones: `http.request`.
+    4. El envío del formulario es `POST /login.php`; su cuerpo lleva `username`,
+       `password` y `user_token`, en claro.
+    5. Seguir un mensaje: clic derecho en una petición → Follow → HTTP Stream. Ves
+       request y response juntos.
+    6. Seguir la sesión entera por la cookie: `http.cookie contains "PHPSESSID=<valor>"`.
+       Devuelve todas las peticiones de ese usuario. Por conexión concreta,
+       `tcp.stream eq N`.
+
+    Captura HTTP plano. Sobre HTTPS solo verás TLS cifrado, salvo que tengas la
+    clave. Ese contraste es lo de 2.4: el sniffer lo ve todo en claro, el cifrado
+    lo ciega.
+
 ### 2.3 · Estado y sesión
 
 - HTTP no recuerda. Para saber quién eres en cada petición, el servidor te da una
   **cookie** o un **token** tras el login. Lo reenvías en cada petición.
 - Es el puente a la familia **APIs**: si el token se puede falsificar (JWT) o el
   id se puede cambiar (IDOR), te vuelves otro.
+
+Cómo se establece la sesión, paso a paso:
+
+1. El cliente manda `POST /login` con usuario y clave.
+2. El servidor valida y responde `200` con `Set-Cookie: session=abc`.
+3. El navegador guarda la cookie.
+4. En cada petición siguiente el navegador añade `Cookie: session=abc`.
+5. El servidor reconoce `abc` y sabe quién eres.
+6. La sesión termina con logout o cuando la cookie expira.
+
+<div style="height: 360px"></div>
+
+??? note "¿Qué es una cookie?"
+    Un dato pequeño que el servidor te deja con `Set-Cookie`. El navegador lo
+    reenvía en cada petición al mismo sitio, sin que hagas nada. Es el mecanismo
+    que carga tu identidad de sesión. Como lo reenvías tú, también es editable: de
+    ahí los ataques de la familia APIs.
 
 Estado y sesión son de la capa de aplicación. HTTPS no añade estado, solo cifra.
 La misma cookie viaja igual, solo que protegida en tránsito (flag `Secure`, ver

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" viewBox="0 0 680 470" role="img">
+<title>Como se establece una sesion HTTP con cookie</title>
+<style>
+text{font-family:Arial,'DejaVu Sans',sans-serif}
+.t{font-size:14px;fill:#2C2C2C}
+.ts{font-size:12px;fill:#5E5E5E}
+.th{font-size:14px;font-weight:500;fill:#2C2C2C}
+.c-blue>rect{fill:#E6F1FB;stroke:#185FA5}
+.c-teal>rect{fill:#E1F5EE;stroke:#0F6E56}
+.c-purple>rect{fill:#EEEDFE;stroke:#534AB7}
+.c-gray>rect{fill:#EFEFEF;stroke:#5E5E5E}
+.arr{stroke:#5E5E5E;stroke-width:1.5;fill:none}
+</style>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="0" y="0" width="680" height="470" fill="#ffffff"/>
+
+<g class="c-blue"><rect x="70" y="36" width="150" height="50" rx="8" stroke-width="0.5"/><text class="th" x="145" y="61" text-anchor="middle" dominant-baseline="central" style="font-size:19px">Cliente</text></g>
+<g class="c-teal"><rect x="460" y="36" width="150" height="50" rx="8" stroke-width="0.5"/><text class="th" x="535" y="61" text-anchor="middle" dominant-baseline="central" style="font-size:19px">Servidor</text></g>
+<line x1="145" y1="86" x2="145" y2="430" stroke="#B3B3B3" stroke-width="0.5" stroke-dasharray="4 4"/>
+<line x1="535" y1="86" x2="535" y2="430" stroke="#B3B3B3" stroke-width="0.5" stroke-dasharray="4 4"/>
+
+<text class="t" x="340" y="120" text-anchor="middle" style="font-size:16px">POST /login (usuario + clave)</text>
+<line x1="145" y1="132" x2="535" y2="132" class="arr" marker-end="url(#arrow)"/>
+
+<text class="t" x="340" y="172" text-anchor="middle" style="font-size:16px">200 OK · Set-Cookie: session=abc</text>
+<line x1="535" y1="184" x2="145" y2="184" class="arr" marker-end="url(#arrow)"/>
+
+<g class="c-purple"><rect x="60" y="208" width="170" height="40" rx="8" stroke-width="0.5"/><text class="ts" x="145" y="228" text-anchor="middle" dominant-baseline="central" style="font-size:15px">guarda la cookie</text></g>
+
+<text class="t" x="340" y="288" text-anchor="middle" style="font-size:16px">GET /perfil · Cookie: session=abc</text>
+<line x1="145" y1="300" x2="535" y2="300" class="arr" marker-end="url(#arrow)"/>
+
+<text class="t" x="340" y="340" text-anchor="middle" style="font-size:16px">200 · te reconoce por abc</text>
+<line x1="535" y1="352" x2="145" y2="352" class="arr" marker-end="url(#arrow)"/>
+
+<g class="c-gray"><rect x="200" y="392" width="280" height="40" rx="8" stroke-width="0.5"/><text class="ts" x="340" y="412" text-anchor="middle" dominant-baseline="central" style="font-size:15px">logout o expira → fin de la sesion</text></g>
+</svg>
