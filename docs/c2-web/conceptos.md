@@ -98,20 +98,68 @@ Tu input entra por cuatro sitios: **query string**, **cuerpo**, **headers** y
     Levántalo local para no exponer tu IP y trabajar offline:
 
     ```bash
-    docker run -d --name httpbin -p 8080:80 kennethreitz/httpbin
+    docker run -d --name httpbin -p 8088:80 kennethreitz/httpbin
     ```
 
     ```bash
-    curl "http://localhost:8080/get?q=hola"                          # query  -> "args"
-    curl -X POST http://localhost:8080/post -d "user=admin&pw=1234"  # cuerpo -> "form"
-    curl http://localhost:8080/headers -H "User-Agent: PRUEBA"       # header -> "headers"
-    curl http://localhost:8080/cookies -b "session=abc"              # cookie -> "cookies"
-    curl -X PUT http://localhost:8080/anything -d "x=1"              # método -> "method"
+    curl "http://localhost:8088/get?q=hola"                          # query  -> "args"
+    curl -X POST http://localhost:8088/post -d "user=admin&pw=1234"  # cuerpo -> "form"
+    curl http://localhost:8088/headers -H "User-Agent: PRUEBA"       # header -> "headers"
+    curl http://localhost:8088/cookies -b "session=abc"              # cookie -> "cookies"
+    curl -X PUT http://localhost:8088/anything -d "x=1"              # método -> "method"
     ```
 
     En el navegador: DevTools (F12) → Network → clic en una petición →
     "Copy as cURL" para repetirla en terminal. En Firefox, "Edit and Resend" para
     tocarla y reenviarla.
+
+    Puertos de este material: httpbin en 8088, DVWA en 8081, Burp en 8080. Se eligen
+    distintos a propósito para que corran a la vez sin chocar.
+
+??? note "Manejar el contenedor: arrancar, parar, borrar"
+    `docker run` crea y arranca a la vez, y falla si ya existe uno con ese nombre.
+    Si el contenedor ya está creado, no uses `run` otra vez: usa start/stop.
+
+    ```bash
+    docker ps                # los que corren (añade -a para incluir parados)
+    docker stop httpbin      # pausar (conserva el contenedor y su puerto)
+    docker start httpbin     # arrancar de nuevo el mismo
+    docker rm httpbin        # borrar (debe estar parado)
+    docker rm -f httpbin     # borrar aunque esté corriendo
+    ```
+
+    Crear de cero, solo si no existe ya uno con ese nombre:
+
+    ```bash
+    docker run -d --name httpbin -p 8088:80 kennethreitz/httpbin
+    ```
+
+    Resumen: `run` = crear y arrancar; `start` / `stop` = resucitar o pausar el
+    mismo; `rm` = borrar. Cambia `httpbin` por `dvwa` para el otro contenedor.
+
+??? note "Si un puerto ya está ocupado (address already in use)"
+    El error `address already in use` significa que otro proceso tiene ese puerto.
+    Burp, por ejemplo, ocupa el 8080 con su proxy. Dos pasos:
+
+    Ver quién lo usa (cambia el número por el tuyo):
+
+    ```bash
+    ss -ltnp | grep :8088
+    ```
+
+    Si devuelve una línea, ese puerto está tomado: elige otro libre en el
+    `-p PUERTO:80` (8088, 8090, 9090…).
+
+    Recrear el contenedor en el puerto nuevo. Sirve esté creado, parado o corriendo:
+
+    ```bash
+    docker rm -f httpbin 2>/dev/null; docker run -d --name httpbin -p 8088:80 kennethreitz/httpbin
+    ```
+
+    `docker start` no sirve aquí: el mapeo de puerto queda fijo al crear el
+    contenedor. Si el puerto original choca, hay que borrarlo y volver a crearlo con
+    el `-p` nuevo. `rm -f` elimina cualquier contenedor previo con ese nombre en el
+    estado que sea; `2>/dev/null` ignora el error si no existía.
 
 ??? example "Práctica: capturar y seguir una sesión con Wireshark"
     Necesitas una app con formulario de login y cookie de sesión. httpbin no sirve
