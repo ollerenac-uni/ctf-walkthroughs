@@ -223,11 +223,12 @@ Tu input entra por cuatro sitios: **query string**, **cuerpo**, **headers** y
 
 Cómo se establece la sesión, paso a paso:
 
-1. El cliente manda `POST /login` con usuario y clave.
-2. El servidor valida y responde `200` con `Set-Cookie: session=abc`.
-3. El navegador guarda la cookie.
-4. En cada petición siguiente el navegador añade `Cookie: session=abc`.
-5. El servidor reconoce `abc` y sabe quién eres.
+1. Primer contacto: el servidor te da una cookie de sesión con `Set-Cookie`.
+   Es un id anónimo, aún sin identidad. El navegador la guarda.
+2. Mandas `POST /login` con usuario y clave. La petición ya lleva esa cookie.
+3. El servidor valida y, del lado servidor, ata ese id a tu cuenta.
+4. En cada petición siguiente el navegador reenvía `Cookie: session=...`.
+5. El servidor reconoce el id y sabe quién eres.
 6. La sesión termina con logout o cuando la cookie expira.
 
 <div style="height: 360px"></div>
@@ -237,6 +238,44 @@ Cómo se establece la sesión, paso a paso:
     reenvía en cada petición al mismo sitio, sin que hagas nada. Es el mecanismo
     que carga tu identidad de sesión. Como lo reenvías tú, también es editable: de
     ahí los ataques de la familia APIs.
+
+??? note "El login no siempre trae Set-Cookie"
+    En DVWA el id se emite en el primer GET, no en el login. El `POST /login`
+    ya viajó con la cookie puesta. Un sitio bien hecho sí manda un `Set-Cookie`
+    nuevo al loguear: rota el id para que un id capturado antes del login no
+    sirva después. Esa defensa se llama protección contra session fixation.
+
+??? note "La cookie viaja en cada petición, también en los GET"
+    No es exclusiva de los POST. Tras el login, un `GET /index.php` normal ya
+    lleva `Cookie: session=...`. El navegador la adjunta a toda petición al
+    dominio, sin importar el método. Basta con tener la sesión activa para que
+    el servidor te reconozca en cualquier clic.
+
+??? note "Flags de seguridad de una cookie"
+    `Set-Cookie` admite marcas que limitan el uso de la cookie:
+
+    - `HttpOnly`: JavaScript no puede leerla. Corta el robo de sesión por XSS.
+    - `Secure`: solo se envía por HTTPS. Evita que viaje en claro.
+    - `SameSite`: controla si se adjunta en peticiones desde otro sitio.
+      Defensa contra CSRF.
+    - `Partitioned`: aísla la cookie por sitio incrustado. Corta el rastreo
+      entre sitios (CHIPS).
+
+    Una cookie de sesión sin `HttpOnly` ni `Secure` es un objetivo fácil.
+
+??? note "`user_token` y CSRF"
+    En el body del `POST /login` de DVWA aparece un campo `user_token`. Es un
+    token anti-CSRF: un valor que el servidor pone en el formulario y espera de
+    vuelta al enviarlo. Cambia en cada carga de la página.
+
+    Protege las peticiones que cambian estado. Un sitio atacante puede hacer que
+    tu navegador mande un `POST` con tu cookie, pero no puede leer ni adivinar
+    ese token, así que el servidor rechaza la petición forjada. Es el contrapeso,
+    en el body, de lo que `SameSite` hace en la cabecera.
+
+    El nombre es cosa de cada framework: `csrfmiddlewaretoken` en Django,
+    `authenticity_token` en Rails, `_token` en Laravel,
+    `__RequestVerificationToken` en ASP.NET. El concepto es el mismo.
 
 Estado y sesión son de la capa de aplicación. HTTPS no añade estado, solo cifra.
 La misma cookie viaja igual, solo que protegida en tránsito (flag `Secure`, ver
