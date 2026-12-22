@@ -138,6 +138,34 @@ Tu input entra por cuatro sitios: **query string**, **cuerpo**, **headers** y
     clave. Ese contraste es lo de 2.4: el sniffer lo ve todo en claro, el cifrado
     lo ciega.
 
+??? example "Burp en 5 pasos"
+    Burp es un proxy que se mete entre el navegador y el servidor. Su navegador
+    embebido ya trae el proxy y el certificado puestos, así que intercepta HTTP y
+    HTTPS sin configurar nada. Cinco funciones, en orden de uso:
+
+    1. **Intercept** (Proxy → Intercept). Con "Intercept is on", Burp congela la
+       petición antes de que llegue al servidor. Editas un campo (el User-Agent, el
+       cuerpo) y pulsas "Forward" para dejarla salir. Muestra que el mensaje pasa
+       por ti y lo puedes tocar: el cliente no es de fiar.
+    2. **HTTP history** (Proxy → HTTP history). Con Intercept apagado, queda el
+       registro de todo. Clic en una petición → pestaña "Request" → ves el mensaje
+       crudo con sus cuatro partes: línea de solicitud, headers, cookie y cuerpo.
+    3. **Repeater**. Clic derecho → "Send to Repeater". Editas un campo y pulsas
+       "Send" las veces que quieras, con la respuesta al lado. Es la prueba manual:
+       mandas una comilla en el login y miras si el servidor responde distinto. Aquí
+       se prueban SQLi y XSS (datos leídos como código).
+    4. **Inspector / Decoder**. Pegas un valor y lo decodificas: URL, Base64, o un
+       JWT que se abre en sus tres partes. Sirve para leer qué dice una cookie o un
+       token sobre tu identidad (familia APIs, sección 6).
+    5. **Intruder**. Clic derecho → "Send to Intruder". Marcas un punto (por
+       ejemplo `id=123`) y Burp lo repite con una lista de valores. Automatiza la
+       manipulación: fuzzing y fuerza bruta. En Community va limitado a propósito;
+       sirve para la idea, no para atacar a volumen.
+
+    Wireshark y Burp se complementan: Wireshark observa el tráfico sin tocarlo;
+    Burp se mete en medio y lo modifica. Sobre HTTPS, Burp lee las cabeceras porque
+    es un extremo con su propia CA; en el cable ese tráfico va cifrado (2.4).
+
 ### 2.3 · Estado y sesión
 
 - HTTP no recuerda. Para saber quién eres en cada petición, el servidor te da una
