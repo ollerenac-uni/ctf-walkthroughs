@@ -570,6 +570,60 @@ comprobar la **autorización en el servidor** (¿este recurso es tuyo?).
     200 con datos de otro usuario, no hay control de acceso: IDOR confirmado. Si
     responde 403 o 404, el servidor sí comprueba la propiedad.
 
+??? example "JWT e IDOR en Juice Shop paso a paso"
+    DVWA no tiene estos módulos. El lab es **OWASP Juice Shop**, una app real con
+    API REST. Levántalo como DVWA:
+
+    ```bash
+    docker run -d --name juiceshop -p 3000:3000 bkimminich/juice-shop
+    ```
+
+    Entra con el navegador de Burp a `http://localhost:3000`. Regístrate (Account
+    → Login → "Not yet a customer?") y haz login.
+
+    **Capturar el token.** En HTTP history busca `POST /rest/user/login`. La
+    respuesta trae el JWT, y cada petición siguiente a la API lo reenvía:
+
+    ```
+    Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJkYXRhIjp...
+    ```
+
+    **JWT · leer.** Copia el token (sin `Bearer `) → Decoder → JWT decode:
+
+    ```json
+    { "header":  { "typ": "JWT", "alg": "RS256" },
+      "payload": { "data": { "id": 1, "email": "tu@correo.test", "role": "customer" } } }
+    ```
+
+    El `role: customer` es el objetivo: volverlo `admin`. El payload es público
+    (base64, no cifrado); el muro es la firma.
+
+    **JWT · forjar.** Juice Shop firma con RS256. Dos vías clásicas, las dos con la
+    extensión **JWT Editor** de Burp (Extensions → BApp Store):
+
+    - `alg: none`: pon el algoritmo en `none` y quita la firma. Si el servidor lo
+      acepta, editas el payload libremente.
+    - Confusión RS256 → HS256: firmas con la **clave pública** del servidor usada
+      como secreto HMAC. Si el server verifica sin fijar el algoritmo, cuela.
+
+    Editas el payload (`role: admin` o el email que pida el reto), reenvías desde
+    Repeater con el token forjado en `Authorization` y miras si el servidor lo
+    toma. (`jwt_tool` hace lo mismo desde la terminal.)
+
+    **IDOR.** No hace falta forjar nada, solo cambiar un id. Captura la petición de
+    tu cesta y cambia el número:
+
+    ```
+    GET /rest/basket/1   →   GET /rest/basket/2
+    ```
+
+    Si `/2` responde 200 con la cesta de otro usuario, es IDOR: el servidor no
+    comprueba que la cesta sea tuya. Mismo patrón en otros recursos con id
+    secuencial. El arreglo es comprobar la propiedad del lado servidor.
+
+    Las dos familias usan el mismo bucle que ya conoces: capturar → modificar
+    (token o id) → Repeater → leer la respuesta.
+
 ## 7 · Puente a los CTFs
 
 Método de 4 pasos para cualquier web:
