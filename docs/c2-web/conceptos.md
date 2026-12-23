@@ -467,6 +467,57 @@ profundidad.
     leyendo como HTML, no como texto. Esa es la confirmación, antes de tirar
     `<script>`.
 
+??? example "XSS en DVWA paso a paso"
+    Lab local, nivel **Low**. Hay tres módulos, uno por tipo. El mismo input,
+    distinto quién lo escribe y a quién le llega.
+
+    **Reflejado** (módulo "XSS (reflected)"). El campo "What's your name?" entra
+    en la query string y vuelve en la misma respuesta:
+
+    ```
+    GET /vulnerabilities/xss_r/?name=<tu_input>
+    ```
+
+    1. Señal: escribe `<b>abc</b>`. Si sale en negrita, tu input se renderiza como
+       HTML, no como texto.
+    2. Ejecuta: `<script>alert(1)</script>`. Salta el alert → corre tu JavaScript.
+    3. El impacto real: `<script>alert(document.cookie)</script>`. El alert muestra
+       el `PHPSESSID`. La cookie de DVWA no trae `HttpOnly` (lo viste en 2.3), así
+       que el script la lee. De ahí a robarla y suplantar la sesión hay un paso.
+
+    Reflejado significa que tu input vuelve solo en **tu** respuesta. Para atacar a
+    otro hay que hacerle abrir una URL con el payload. Es efímero.
+
+    **Almacenado** (módulo "XSS (stored)"). Un libro de visitas con "Name" y
+    "Message". El servidor **guarda** el mensaje. Mete en el mensaje:
+
+    ```
+    <script>alert(document.cookie)</script>
+    ```
+
+    Se guarda en la base. A partir de ahí, el script corre en el navegador de
+    **cada** visitante que abra la página, sin que tú mandes nada. La víctima no
+    eres tú y el disparo es más tarde. Ese es el salto de reflejado a almacenado:
+    de efímero y dirigido a persistente y masivo.
+
+    **DOM** (módulo "XSS (dom)"). El selector de idioma mete `default` en la URL y
+    el JavaScript del cliente lo escribe en la página, sin pasar por el servidor:
+
+    ```
+    ?default=<script>alert(1)</script>
+    ```
+
+    Variante importante: si el payload va tras `#`, ni siquiera llega al servidor.
+    El fragmento es solo del cliente. El servidor nunca ve el ataque, así que un
+    filtro del lado servidor no lo detiene. El bug vive en el JavaScript, no en el
+    backend.
+
+    Causa raíz y arreglo: la app mete tu input en el HTML sin escapar. El arreglo
+    es escapar según el contexto de salida (`htmlspecialchars` en PHP), con **CSP**
+    como defensa en profundidad. En nivel Medium DVWA filtra `<script>` con una
+    lista negra, que se evade con otros vectores (`<img src=x onerror=...>`); es la
+    lección de por qué filtrar por lista negra no basta.
+
 ## 6 · APIs: JWT e IDOR
 
 El otro subpatrón de la sección 3: datos leídos como **identidad o permiso**. Dos
