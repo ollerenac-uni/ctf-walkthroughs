@@ -56,3 +56,61 @@ suene a IA. Reglas:
 
 Ninguna regla elimina el tono por completo: revisa el resultado antes de dar algo
 por terminado.
+
+## Modos de trabajo
+
+Este repositorio se trabaja en dos modos. El modo lo fija el instructor con una frase
+corta y se mantiene durante toda la sesión. Si no se indica ninguno, el modo por
+defecto es confección. Las reglas de las secciones anteriores (rama, verificación,
+numeración, estilo) son la base común: rigen en ambos modos.
+
+Disparadores:
+
+- `modo confección` (o `modo clase`): entra en modo confección.
+- `modo repaso`: entra en modo repaso.
+- `volvamos a la rama principal`: dentro de repaso, cierra una ramificación y vuelve
+  al hilo de la clase.
+
+El agente indica en qué modo está cuando se le pregunta y cambia de modo solo cuando
+el instructor lo pide.
+
+### Modo confección
+
+Se usa al preparar una clase. Cada clase es un tema de hacking específico y gira en
+torno a unos CTF de nivel intermedio.
+
+- El instructor elige los CTF y el nivel. El agente no los decide; puede sugerir
+  candidatos si se le pide.
+- Al entrar en el modo, el agente confirma qué CTF y qué nivel son el centro de la
+  clase.
+- A partir de esa elección, el agente propone en el chat el mapa de conceptos
+  necesarios y el orden de estudio: primero los conceptos, luego los CTF. Espera la
+  aprobación del instructor antes de escribir nada.
+- Aprobado el mapa, el agente lo vuelca a las páginas de `docs/`, siguiendo la
+  numeración y el estilo de las secciones anteriores. No se usa un archivo intermedio.
+- Editar `docs/` es el trabajo normal de este modo.
+
+### Modo repaso
+
+Se usa cuando el instructor repasa una sesión ya escrita para aprenderla.
+
+- Al entrar, el agente toma la página o la sesión que el instructor indique y lo guía
+  por ella en orden, punto por punto, esperando dudas en cada punto.
+- Ante una duda, el agente abre una ramificación y profundiza tanto como haga falta.
+  Sigue en esa ramificación hasta que el instructor diga `volvamos a la rama
+  principal`.
+- Al volver a la rama principal, el agente hace dos cosas: muestra un resumen breve
+  para refrescar dónde quedó el hilo y, si lo amerita, explica cómo lo corregido o
+  inspeccionado en la ramificación ayuda a entender el siguiente punto.
+- En este modo el agente solo lee y explica. No edita `docs/` por su cuenta.
+
+Correcciones en modo repaso:
+
+- Si el agente detecta algo corregible, lo plantea en el momento, de forma breve.
+- La decisión es del instructor, entre tres opciones: implementar la corrección ahí,
+  aplazarla o rechazarla. El agente no aplica ninguna corrección sin una orden
+  explícita.
+- Las correcciones aplazadas se registran en `MEJORAS.md`, en la raíz del repo. Ese
+  archivo no se commitea (está en `.gitignore`). Los pendientes van arriba. Cuando una
+  corrección se implementa, se tacha (`~~así~~`) y se mueve a una sección "Hecho" con
+  la fecha. Así la parte de arriba muestra solo lo que queda pendiente.
