@@ -1,0 +1,1994 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Colección de walkthroughs de CTF centrados en el razonamiento, por tácticas MITRE ATT&CK.">
+      
+      
+      
+        <link rel="canonical" href="https://ollerenac-uni.github.io/ctf-walkthroughs/c2-web/conceptos/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../mini-labs/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Conceptos (30 min) - CTF Walkthroughs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=JetBrains+Mono:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"JetBrains Mono";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#c2-web-conceptos-30-min" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="CTF Walkthroughs" class="md-header__button md-logo" aria-label="CTF Walkthroughs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CTF Walkthroughs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Conceptos (30 min)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="CTF Walkthroughs" class="md-nav__button md-logo" aria-label="CTF Walkthroughs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CTF Walkthroughs
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../layover/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C1 · Intro
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    C1 · Intro
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/conceptos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conceptos necesarios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/etapa0-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Etapa 0 · Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/01-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1 · Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/02-monitoreo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2 · Network Sniffing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/03-exploitation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3 · Execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/04-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4 · Credential Access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/05-lateral/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5 · Lateral Movement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../layover/06-privesc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6 · Privilege Escalation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C2 · Web
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    C2 · Web
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conceptos (30 min)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conceptos (30 min)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-modelo-de-confianza-web" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 · Modelo de confianza web
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-el-canal-http" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 · El canal: HTTP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 · El canal: HTTP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-http-el-canal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 · HTTP: el canal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-anatomia-y-metodos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 · Anatomía y métodos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-estado-y-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 · Estado y sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-http-vs-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 · HTTP vs HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-herramientas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 · Herramientas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-el-patron-comun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 · El patrón común
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-sqli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 · SQLi
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-xss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 · XSS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-apis-jwt-e-idor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 · APIs: JWT e IDOR
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6 · APIs: JWT e IDOR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-jwt-el-token-es-tu-identidad-firmada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 · JWT: el token es tu identidad firmada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-idor-referencia-directa-sin-control-de-acceso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 · IDOR: referencia directa sin control de acceso
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-puente-a-los-ctfs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 · Puente a los CTFs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mini-labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mini-labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ctf1-juice-shop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTF1 · Juice Shop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ctf2-webgoat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTF2 · WebGoat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-modelo-de-confianza-web" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 · Modelo de confianza web
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-el-canal-http" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 · El canal: HTTP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 · El canal: HTTP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-http-el-canal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 · HTTP: el canal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-anatomia-y-metodos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 · Anatomía y métodos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-estado-y-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 · Estado y sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-http-vs-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 · HTTP vs HTTPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-herramientas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 · Herramientas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-el-patron-comun" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 · El patrón común
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-sqli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 · SQLi
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-xss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 · XSS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-apis-jwt-e-idor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 · APIs: JWT e IDOR
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6 · APIs: JWT e IDOR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-jwt-el-token-es-tu-identidad-firmada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 · JWT: el token es tu identidad firmada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-idor-referencia-directa-sin-control-de-acceso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 · IDOR: referencia directa sin control de acceso
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-puente-a-los-ctfs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 · Puente a los CTFs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="c2-web-conceptos-30-min">C2 · Web — Conceptos (30 min)<a class="headerlink" href="#c2-web-conceptos-30-min" title="Permanent link">&para;</a></h1>
+<!-- !!! abstract "Embudo"
+    De la **idea madre** (arriba) a las **tres familias** concretas (abajo). Cada nivel acota más;
+    al final, cada familia tiene su [mini-lab](mini-labs.md) de práctica. -->
+
+<!-- | Nivel | Min | Qué |
+|---|---|---|
+| 1–3 | 0–15 | lo general: confianza, HTTP, el patrón común |
+| 4–6 | 15–28 | lo específico: SQLi, XSS, APIs (JWT/IDOR) |
+| 7 | 28–30 | puente a los CTFs | -->
+
+<h2 id="1-modelo-de-confianza-web">1 · Modelo de confianza web<a class="headerlink" href="#1-modelo-de-confianza-web" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Cliente ↔ servidor: el navegador manda <strong>peticiones</strong>, el servidor <strong>responde</strong>.</li>
+<li>Regla de oro: <strong>todo lo que llega del cliente es input no confiable</strong> — URL, formularios, headers,
+  cookies. El usuario puede cambiarlo <strong>todo</strong>.</li>
+<li>Una vulnerabilidad web = <strong>el servidor confía en algo que no debería</strong>. De aquí cuelgan las tres
+  familias de hoy.</li>
+</ul>
+<div style="height: 360px"></div>
+
+<h2 id="2-el-canal-http">2 · El canal: HTTP<a class="headerlink" href="#2-el-canal-http" title="Permanent link">&para;</a></h2>
+<p>Aquí "HTTP" significa el <strong>protocolo de aplicación</strong>: métodos, headers, estado,
+sesión y los sitios por donde entra tu input. Ese protocolo es el mismo lo uses
+sobre texto plano o sobre TLS. HTTPS no es un protocolo aparte: es el mismo HTTP
+dentro de un túnel cifrado. Por eso solo la subsección 2.4 distingue HTTP de
+HTTPS, que es la única sobre el transporte. Regla: si hablas de semántica, di
+HTTP (vale para ambos); si hablas de cifrado, HTTP vs HTTPS.</p>
+<h3 id="21-http-el-canal">2.1 · HTTP: el canal<a class="headerlink" href="#21-http-el-canal" title="Permanent link">&para;</a></h3>
+<ul>
+<li>El navegador manda una <strong>petición</strong>, el servidor devuelve una <strong>respuesta</strong>. Una por una.</li>
+<li>HTTP es <strong>sin estado</strong> (stateless): cada petición llega sola, el servidor no recuerda la anterior.</li>
+</ul>
+<p>Acciones típicas detrás de ese intercambio, según el método:</p>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Método</th>
+<th>Dónde va el dato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ver una página</td>
+<td>GET</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Buscar</td>
+<td>GET</td>
+<td>query string</td>
+</tr>
+<tr>
+<td>Login o enviar un formulario</td>
+<td>POST</td>
+<td>cuerpo</td>
+</tr>
+<tr>
+<td>Crear o actualizar vía API</td>
+<td>PUT / PATCH</td>
+<td>cuerpo</td>
+</tr>
+<tr>
+<td>Borrar vía API</td>
+<td>DELETE</td>
+<td>ruta o cuerpo</td>
+</tr>
+</tbody>
+</table>
+<details class="example">
+<summary>Stateless, en concreto</summary>
+<p>Pides <code>/carrito</code> dos veces. HTTP, por sí solo, trata la segunda como si nunca
+hubiera visto la primera: no sabe que ya añadiste un producto. Sin algo que te
+identifique en cada petición, el carrito se pierde. Igual con el login: te
+logueas, recargas, y sin la cookie el servidor te pide login otra vez. Por eso
+hace falta la cookie o el token de 2.3.</p>
+</details>
+<div style="height: 360px"></div>
+
+<h3 id="22-anatomia-y-metodos">2.2 · Anatomía y métodos<a class="headerlink" href="#22-anatomia-y-metodos" title="Permanent link">&para;</a></h3>
+<p>Una petición tiene <strong>método</strong>, ruta, <strong>headers</strong>, <strong>cookies</strong> y <strong>cuerpo</strong>. La
+respuesta tiene código de estado, headers y cuerpo.</p>
+<p>Métodos que verás:</p>
+<ul>
+<li><strong>GET</strong> — pide un recurso; los datos van en la URL (query string).</li>
+<li><strong>POST</strong> — envía datos; van en el cuerpo.</li>
+<li><strong>PUT / DELETE / PATCH</strong> — crean, borran o modifican; habituales en APIs REST.
+  Importan para IDOR: cambias el método y el id para tocar un recurso ajeno.</li>
+</ul>
+<p>Tu input entra por cuatro sitios: <strong>query string</strong>, <strong>cuerpo</strong>, <strong>headers</strong> y
+<strong>cookies</strong>. Esos son los puntos de inyección del resto de la clase.</p>
+<div style="height: 360px"></div>
+
+<details class="note">
+<summary>Anatomía de una petición</summary>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">POST</span> <span class="nn">/login</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">Host</span><span class="o">:</span> <span class="l">tienda.htb</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">Cookie</span><span class="o">:</span> <span class="l">session=eyJ...              ← quién eres</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/x-www-form-urlencoded</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nt">username</span><span class="o">=</span><span class="s">jenny</span><span class="p">&amp;</span><span class="nt">password</span><span class="o">=</span><span class="s">1234        ← tu input (no confiable)</span>
+</code></pre></div>
+Todo lo editable por ti —ruta, cookie, cuerpo— es un punto de entrada potencial.</p>
+</details>
+<details class="note">
+<summary>¿Y las versiones? HTTP/1.1, /2, /3</summary>
+<p>Coexisten las tres. Cambian el transporte y el rendimiento: texto frente a
+binario, multiplexado, y /3 sobre QUIC/UDP. No cambian la semántica. Los
+métodos, los headers y el cuerpo son iguales, así que la superficie de ataque
+es la misma. Por eso razonamos sobre "HTTP" a secas.</p>
+</details>
+<details class="note">
+<summary>¿Qué es un User-Agent?</summary>
+<p>Un header que el navegador manda para decir qué es: navegador y sistema. Es
+solo texto y editable. <code>curl</code> manda <code>curl/7.81.0</code>; lo cambias con
+<code>-H "User-Agent: lo-que-sea"</code>. Que sea editable es la razón de que un header
+también cuente como input no confiable.</p>
+</details>
+<details class="example">
+<summary>Práctica: ver dónde cae tu input (httpbin)</summary>
+<p>httpbin devuelve dónde aterrizó cada dato, así ves los cuatro sitios.
+Levántalo local para no exponer tu IP y trabajar offline:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>httpbin<span class="w"> </span>-p<span class="w"> </span><span class="m">8088</span>:80<span class="w"> </span>kennethreitz/httpbin
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span><span class="s2">"http://localhost:8088/get?q=hola"</span><span class="w">                          </span><span class="c1"># query  -&gt; "args"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8088/post<span class="w"> </span>-d<span class="w"> </span><span class="s2">"user=admin&amp;pw=1234"</span><span class="w">  </span><span class="c1"># cuerpo -&gt; "form"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>curl<span class="w"> </span>http://localhost:8088/headers<span class="w"> </span>-H<span class="w"> </span><span class="s2">"User-Agent: PRUEBA"</span><span class="w">       </span><span class="c1"># header -&gt; "headers"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>curl<span class="w"> </span>http://localhost:8088/cookies<span class="w"> </span>-b<span class="w"> </span><span class="s2">"session=abc"</span><span class="w">              </span><span class="c1"># cookie -&gt; "cookies"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>http://localhost:8088/anything<span class="w"> </span>-d<span class="w"> </span><span class="s2">"x=1"</span><span class="w">              </span><span class="c1"># método -&gt; "method"</span>
+</code></pre></div>
+<p>En el navegador: DevTools (F12) → Network → clic en una petición →
+"Copy as cURL" para repetirla en terminal. En Firefox, "Edit and Resend" para
+tocarla y reenviarla.</p>
+<p>Puertos de este material: httpbin en 8088, DVWA en 8081, Burp en 8080. Se eligen
+distintos a propósito para que corran a la vez sin chocar.</p>
+</details>
+<details class="note">
+<summary>Manejar el contenedor: arrancar, parar, borrar</summary>
+<p><code>docker run</code> crea y arranca a la vez, y falla si ya existe uno con ese nombre.
+Si el contenedor ya está creado, no uses <code>run</code> otra vez: usa start/stop.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>ps<span class="w">                </span><span class="c1"># los que corren (añade -a para incluir parados)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>stop<span class="w"> </span>httpbin<span class="w">      </span><span class="c1"># pausar (conserva el contenedor y su puerto)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>docker<span class="w"> </span>start<span class="w"> </span>httpbin<span class="w">     </span><span class="c1"># arrancar de nuevo el mismo</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>docker<span class="w"> </span>rm<span class="w"> </span>httpbin<span class="w">        </span><span class="c1"># borrar (debe estar parado)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>httpbin<span class="w">     </span><span class="c1"># borrar aunque esté corriendo</span>
+</code></pre></div>
+<p>Crear de cero, solo si no existe ya uno con ese nombre:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>httpbin<span class="w"> </span>-p<span class="w"> </span><span class="m">8088</span>:80<span class="w"> </span>kennethreitz/httpbin
+</code></pre></div>
+<p>Resumen: <code>run</code> = crear y arrancar; <code>start</code> / <code>stop</code> = resucitar o pausar el
+mismo; <code>rm</code> = borrar. Cambia <code>httpbin</code> por <code>dvwa</code> para el otro contenedor.</p>
+</details>
+<details class="note">
+<summary>Si un puerto ya está ocupado (address already in use)</summary>
+<p>El error <code>address already in use</code> significa que otro proceso tiene ese puerto.
+Burp, por ejemplo, ocupa el 8080 con su proxy. Dos pasos:</p>
+<p>Ver quién lo usa (cambia el número por el tuyo):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ss<span class="w"> </span>-ltnp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>:8088
+</code></pre></div>
+<p>Si devuelve una línea, ese puerto está tomado: elige otro libre en el
+<code>-p PUERTO:80</code> (8088, 8090, 9090…).</p>
+<p>Recrear el contenedor en el puerto nuevo. Sirve esté creado, parado o corriendo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>httpbin<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="p">;</span><span class="w"> </span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>httpbin<span class="w"> </span>-p<span class="w"> </span><span class="m">8088</span>:80<span class="w"> </span>kennethreitz/httpbin
+</code></pre></div>
+<p><code>docker start</code> no sirve aquí: el mapeo de puerto queda fijo al crear el
+contenedor. Si el puerto original choca, hay que borrarlo y volver a crearlo con
+el <code>-p</code> nuevo. <code>rm -f</code> elimina cualquier contenedor previo con ese nombre en el
+estado que sea; <code>2&gt;/dev/null</code> ignora el error si no existía.</p>
+</details>
+<details class="example">
+<summary>Práctica: capturar y seguir una sesión con Wireshark</summary>
+<p>Necesitas una app con formulario de login y cookie de sesión. httpbin no sirve
+aquí (no tiene login ni sesión). DVWA sí, y va sobre HTTP plano:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>dvwa<span class="w"> </span>-p<span class="w"> </span><span class="m">8081</span>:80<span class="w"> </span>vulnerables/web-dvwa
+</code></pre></div>
+<ol>
+<li>Abre <code>http://localhost:8081</code>. La primera vez te manda a <code>setup.php</code>: pulsa
+   "Create / Reset Database". Luego entra con <code>admin</code> / <code>password</code>.</li>
+<li>En Wireshark, captura en Loopback (<code>lo</code>): el tráfico a <code>localhost:8081</code> pasa
+   por loopback. Filtro de captura opcional: <code>tcp port 8081</code>.</li>
+<li>Filtro de visualización base: <code>http</code> (solo HTTP). Solo peticiones: <code>http.request</code>.</li>
+<li>El envío del formulario es <code>POST /login.php</code>; su cuerpo lleva <code>username</code>,
+   <code>password</code> y <code>user_token</code>, en claro.</li>
+<li>Seguir un mensaje: clic derecho en una petición → Follow → HTTP Stream. Ves
+   request y response juntos.</li>
+<li>Seguir la sesión entera por la cookie: <code>http.cookie contains "PHPSESSID=&lt;valor&gt;"</code>.
+   Devuelve todas las peticiones de ese usuario. Por conexión concreta,
+   <code>tcp.stream eq N</code>.</li>
+</ol>
+<p>Captura HTTP plano. Sobre HTTPS solo verás TLS cifrado, salvo que tengas la
+clave. Ese contraste es lo de 2.4: el sniffer lo ve todo en claro, el cifrado
+lo ciega.</p>
+</details>
+<details class="example">
+<summary>Burp en 5 pasos</summary>
+<p>Burp es un proxy que se mete entre el navegador y el servidor. Su navegador
+embebido ya trae el proxy y el certificado puestos, así que intercepta HTTP y
+HTTPS sin configurar nada. Cinco funciones, en orden de uso:</p>
+<ol>
+<li><strong>Intercept</strong> (Proxy → Intercept). Con "Intercept is on", Burp congela la
+   petición antes de que llegue al servidor. Editas un campo (el User-Agent, el
+   cuerpo) y pulsas "Forward" para dejarla salir. Muestra que el mensaje pasa
+   por ti y lo puedes tocar: el cliente no es de fiar.</li>
+<li><strong>HTTP history</strong> (Proxy → HTTP history). Con Intercept apagado, queda el
+   registro de todo. Clic en una petición → pestaña "Request" → ves el mensaje
+   crudo con sus cuatro partes: línea de solicitud, headers, cookie y cuerpo.</li>
+<li><strong>Repeater</strong>. Clic derecho → "Send to Repeater". Editas un campo y pulsas
+   "Send" las veces que quieras, con la respuesta al lado. Es la prueba manual:
+   mandas una comilla en el login y miras si el servidor responde distinto. Aquí
+   se prueban SQLi y XSS (datos leídos como código).</li>
+<li><strong>Inspector / Decoder</strong>. Pegas un valor y lo decodificas: URL, Base64, o un
+   JWT que se abre en sus tres partes. Sirve para leer qué dice una cookie o un
+   token sobre tu identidad (familia APIs, sección 6).</li>
+<li><strong>Intruder</strong>. Clic derecho → "Send to Intruder". Marcas un punto (por
+   ejemplo <code>id=123</code>) y Burp lo repite con una lista de valores. Automatiza la
+   manipulación: fuzzing y fuerza bruta. En Community va limitado a propósito;
+   sirve para la idea, no para atacar a volumen.</li>
+</ol>
+<p>Wireshark y Burp se complementan: Wireshark observa el tráfico sin tocarlo;
+Burp se mete en medio y lo modifica. Sobre HTTPS, Burp lee las cabeceras porque
+es un extremo con su propia CA; en el cable ese tráfico va cifrado (2.4).</p>
+</details>
+<h3 id="23-estado-y-sesion">2.3 · Estado y sesión<a class="headerlink" href="#23-estado-y-sesion" title="Permanent link">&para;</a></h3>
+<ul>
+<li>HTTP no recuerda. Para saber quién eres en cada petición, el servidor te da una
+  <strong>cookie</strong> o un <strong>token</strong> tras el login. Lo reenvías en cada petición.</li>
+<li>Es el puente a la familia <strong>APIs</strong>: si el token se puede falsificar (JWT) o el
+  id se puede cambiar (IDOR), te vuelves otro.</li>
+</ul>
+<p>Cómo se establece la sesión, paso a paso:</p>
+<ol>
+<li>Primer contacto: el servidor te da una cookie de sesión con <code>Set-Cookie</code>.
+   Es un id anónimo, aún sin identidad. El navegador la guarda.</li>
+<li>Mandas <code>POST /login</code> con usuario y clave. La petición ya lleva esa cookie.</li>
+<li>El servidor valida y, del lado servidor, ata ese id a tu cuenta.</li>
+<li>En cada petición siguiente el navegador reenvía <code>Cookie: session=...</code>.</li>
+<li>El servidor reconoce el id y sabe quién eres.</li>
+<li>La sesión termina con logout o cuando la cookie expira.</li>
+</ol>
+<div style="height: 360px"></div>
+
+<details class="note">
+<summary>¿Qué es una cookie?</summary>
+<p>Un dato pequeño que el servidor te deja con <code>Set-Cookie</code>. El navegador lo
+reenvía en cada petición al mismo sitio, sin que hagas nada. Es el mecanismo
+que carga tu identidad de sesión. Como lo reenvías tú, también es editable: de
+ahí los ataques de la familia APIs.</p>
+</details>
+<details class="note">
+<summary>El login no siempre trae Set-Cookie</summary>
+<p>En DVWA el id se emite en el primer GET, no en el login. El <code>POST /login</code>
+ya viajó con la cookie puesta. Un sitio bien hecho sí manda un <code>Set-Cookie</code>
+nuevo al loguear: rota el id para que un id capturado antes del login no
+sirva después. Esa defensa se llama protección contra session fixation.</p>
+</details>
+<details class="note">
+<summary>La cookie viaja en cada petición, también en los GET</summary>
+<p>No es exclusiva de los POST. Tras el login, un <code>GET /index.php</code> normal ya
+lleva <code>Cookie: session=...</code>. El navegador la adjunta a toda petición al
+dominio, sin importar el método. Basta con tener la sesión activa para que
+el servidor te reconozca en cualquier clic.</p>
+</details>
+<details class="note">
+<summary>Flags de seguridad de una cookie</summary>
+<p><code>Set-Cookie</code> admite marcas que limitan el uso de la cookie:</p>
+<ul>
+<li><code>HttpOnly</code>: JavaScript no puede leerla. Corta el robo de sesión por XSS.</li>
+<li><code>Secure</code>: solo se envía por HTTPS. Evita que viaje en claro.</li>
+<li><code>SameSite</code>: controla si se adjunta en peticiones desde otro sitio.
+  Defensa contra CSRF.</li>
+<li><code>Partitioned</code>: aísla la cookie por sitio incrustado. Corta el rastreo
+  entre sitios (CHIPS).</li>
+</ul>
+<p>Una cookie de sesión sin <code>HttpOnly</code> ni <code>Secure</code> es un objetivo fácil.</p>
+</details>
+<details class="note">
+<summary><code>user_token</code> y CSRF</summary>
+<p>En el body del <code>POST /login</code> de DVWA aparece un campo <code>user_token</code>. Es un
+token anti-CSRF: un valor que el servidor pone en el formulario y espera de
+vuelta al enviarlo. Cambia en cada carga de la página.</p>
+<p>Protege las peticiones que cambian estado. Un sitio atacante puede hacer que
+tu navegador mande un <code>POST</code> con tu cookie, pero no puede leer ni adivinar
+ese token, así que el servidor rechaza la petición forjada. Es el contrapeso,
+en el body, de lo que <code>SameSite</code> hace en la cabecera.</p>
+<p>El nombre es cosa de cada framework: <code>csrfmiddlewaretoken</code> en Django,
+<code>authenticity_token</code> en Rails, <code>_token</code> en Laravel,
+<code>__RequestVerificationToken</code> en ASP.NET. El concepto es el mismo.</p>
+</details>
+<p>Estado y sesión son de la capa de aplicación. HTTPS no añade estado, solo cifra.
+La misma cookie viaja igual, solo que protegida en tránsito (flag <code>Secure</code>, ver
+2.4). Por eso aquí decimos "HTTP" sin más: vale para HTTP y HTTPS.</p>
+<details class="note">
+<summary>Sesión HTTP ≠ sesión TLS</summary>
+<p>Existe algo llamado "sesión TLS" (session tickets o resumption): es reusar el
+handshake de cifrado para no renegociarlo cada vez. No tiene nada que ver con
+tu identidad de login. Mismo nombre, capa distinta.</p>
+</details>
+<h3 id="24-http-vs-https">2.4 · HTTP vs HTTPS<a class="headerlink" href="#24-http-vs-https" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>HTTPS = HTTP + TLS</code>. TLS es una capa entre HTTP y TCP: <strong>cifra y autentica el
+  transporte</strong>, no la aplicación.</li>
+<li>TLS protege contra un tercero que escucha el cable (sniffing, MITM). No protege
+  contra el <strong>endpoint</strong>: el atacante es un extremo de la conexión y tiene la
+  clave en su navegador.</li>
+<li>Las tres familias funcionan igual con o sin TLS. El ataque vive en la capa de
+  aplicación, encima del túnel.</li>
+<li>Puente a C1: HTTPS mata al sniffer pasivo que roba una contraseña del cable. No
+  mata a SQLi, a XSS ni a los ataques de identidad.</li>
+</ul>
+<div style="height: 360px"></div>
+
+<details class="note">
+<summary>¿Qué protege TLS y qué no?</summary>
+<ul>
+<li>Transporte: sí. Un tercero no lee ni altera el tráfico.</li>
+<li>Aplicación: no. El servidor recibe el request en claro tras descifrar; la
+  vulnerabilidad sigue ahí.</li>
+<li>Endpoint: no. Tú controlas tu navegador y lees tu propia cookie descifrada.</li>
+<li>Relacionado con TLS pero fuera del alcance de las tres familias: el flag
+  <code>Secure</code> de las cookies, HSTS, el mixed content y la validación del certificado.</li>
+</ul>
+</details>
+<h3 id="25-herramientas">2.5 · Herramientas<a class="headerlink" href="#25-herramientas" title="Permanent link">&para;</a></h3>
+<p>Para ver y tocar el canal:</p>
+<ul>
+<li><strong>DevTools (F12)</strong> → pestañas Network y Storage.</li>
+<li><strong><code>curl</code></strong> → repetir y modificar una petición desde la terminal.</li>
+<li><strong>Burp Suite</strong> → proxy que intercepta y edita el tráfico.</li>
+</ul>
+<p>Burp intercepta HTTPS instalando su propia <strong>CA</strong> en tu máquina: hace de
+intermediario autorizado, así que ves el texto plano aunque el sitio use HTTPS.</p>
+<h2 id="3-el-patron-comun">3 · El patrón común<a class="headerlink" href="#3-el-patron-comun" title="Permanent link">&para;</a></h2>
+<p>Una sola idea, tres caras. Un dato del usuario <strong>cruza una frontera</strong> y el otro lado lo <strong>interpreta</strong>
+como algo con poder:</p>
+<ul>
+<li>como <strong>consulta a la base de datos</strong> → <strong>SQLi</strong></li>
+<li>como <strong>HTML / JavaScript en el navegador</strong> → <strong>XSS</strong></li>
+<li>como <strong>identidad o permiso</strong> → <strong>APIs: JWT / IDOR</strong></li>
+</ul>
+<p>Debajo hay dos subpatrones. Distinguirlos explica por qué JWT e IDOR van juntos:</p>
+<ul>
+<li>Datos leídos como <strong>código</strong> → SQLi y XSS. Es <strong>inyección</strong>.</li>
+<li>Datos leídos como <strong>identidad</strong> → JWT e IDOR. Es <strong>control de acceso</strong>. Por eso
+  se agrupan en APIs.</li>
+</ul>
+<div style="height: 360px"></div>
+
+<p>Cómo se detecta: manda algo que, si cruza como código o identidad, se delate.</p>
+<table>
+<thead>
+<tr>
+<th>Si sospechas…</th>
+<th>Mandas…</th>
+<th>Se delata si…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL</td>
+<td>una comilla <code>'</code></td>
+<td>la página rompe o cambia</td>
+</tr>
+<tr>
+<td>HTML/JS</td>
+<td>un marcador (<code>&lt;b&gt;</code>, texto único)</td>
+<td>aparece sin escapar</td>
+</tr>
+<tr>
+<td>identidad</td>
+<td>toqueteas el token o el id</td>
+<td>te deja ver o ser a otro</td>
+</tr>
+</tbody>
+</table>
+<p>Las tres familias son el mismo error: mezclar datos con código o con identidad.</p>
+<h2 id="4-sqli">4 · SQLi<a class="headerlink" href="#4-sqli" title="Permanent link">&para;</a></h2>
+<p>El input entra en una <strong>consulta SQL</strong> sin separar datos de código. Es el subpatrón
+de <strong>código</strong> de la sección 3: tu dato se lee como SQL.</p>
+<p>Primero detectas, luego explotas:</p>
+<ul>
+<li><strong>Señal:</strong> una comilla <code>'</code> rompe la página o cambia el comportamiento.</li>
+<li><strong>Bypass de login:</strong> <code>' OR 1=1 --</code> vuelve el <code>WHERE</code> siempre-verdadero.</li>
+<li><strong>UNION:</strong> pegar un <code>UNION SELECT</code> para leer <strong>otras tablas</strong> (usuarios, hashes).</li>
+<li><strong>Blind:</strong> sin ver el resultado directo; se infiere por <strong>booleano</strong> o por <strong>tiempo</strong>.</li>
+</ul>
+<p>Causa raíz: la app <strong>concatena</strong> tu input en la consulta. El arreglo son las
+<strong>consultas parametrizadas</strong> (prepared statements): mandan datos y código por
+canales separados, así el input nunca se interpreta como SQL.</p>
+<details class="example">
+<summary>SQLi en DVWA paso a paso</summary>
+<p>Lab local, nivel de seguridad <strong>Low</strong>. Módulo "SQL Injection". El punto de
+inyección es el <code>id</code> de la query string:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>GET /vulnerabilities/sqli/?id=1&amp;Submit=Submit
+</code></pre></div>
+<p>La consulta del servidor concatena ese <code>id</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">first_name</span><span class="p">,</span><span class="w"> </span><span class="n">last_name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">user_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'$id'</span><span class="p">;</span>
+</code></pre></div>
+<p><strong>1 · Señal.</strong> Manda una comilla sola en el campo: <code>'</code>. La página devuelve un
+error de sintaxis de MariaDB. Eso confirma dos cosas: tu entrada llega cruda a
+la consulta y el gestor es MariaDB. Es SQLi basada en errores.</p>
+<p><strong>2 · Cuadrar las comillas.</strong> El template ya pone la comilla de cierre. Si
+mandas <code>1' OR '1'='1'</code> con comilla al final, quedan impares y rompe
+(<code>...'1'='1''</code>). Dos salidas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>1' OR '1'='1          (sin comilla final; el template la cierra)
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>1' OR '1'='1' -- -    (el -- - comenta el resto del template)
+</code></pre></div>
+<p>El <code>-- -</code> (guion guion espacio guion) comenta lo que queda de la consulta
+original. Te libra de contar comillas. Úsalo siempre.</p>
+<p><strong>3 · Contar columnas.</strong> Un <code>UNION</code> exige el mismo número de columnas en ambos
+lados. Para saber cuántas devuelve la consulta, sube el <code>ORDER BY</code> hasta que
+falle:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>1' ORDER BY 2 -- -    funciona
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>1' ORDER BY 3 -- -    Unknown column '3' in 'order clause'  → son 2 columnas
+</code></pre></div>
+<p><strong>4 · Enumerar tablas y columnas.</strong> No adivines los nombres. Toda base
+MySQL/MariaDB expone sus metadatos en <code>information_schema</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>1' UNION SELECT table_name, NULL FROM information_schema.tables -- -
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>1' UNION SELECT column_name, NULL FROM information_schema.columns WHERE table_name='users' -- -
+</code></pre></div>
+<p>La primera lista las tablas (ves <code>users</code>); la segunda, sus columnas (ves
+<code>user</code>, <code>password</code>).</p>
+<p><strong>5 · Extraer.</strong> Con 2 columnas confirmadas y los nombres conocidos:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>1' UNION SELECT user, password FROM users -- -
+</code></pre></div>
+<p>Devuelve usuarios y hashes. El mapeo de salida sigue el orden del <code>SELECT</code>
+original: <code>First name</code> ← columna 1 (<code>user</code>), <code>Surname</code> ← columna 2
+(<code>password</code>). Por eso los hashes aparecen bajo "Surname".</p>
+<p>Los hashes son MD5 sin sal (<code>5f4dcc3b5aa765d61d8327deb882cf99</code> es MD5 de
+<code>password</code>). Crackeables al instante, pero eso ya es la familia de
+credenciales, no SQLi.</p>
+<p>Nivel <strong>Medium</strong>: el <code>id</code> pasa a viajar por POST y con algo de filtrado. Mismo
+ataque, el punto de inyección se mueve al body. Buen contraste GET vs POST.</p>
+</details>
+<div style="height: 360px"></div>
+
+<details class="question">
+<summary>¿Por qué una comilla delata la inyección?</summary>
+<p>La app construye algo como <code>SELECT * FROM users WHERE user = '&lt;tu_input&gt;'</code>. Tu
+<code>'</code> cierra la cadena antes de tiempo; lo que sigue queda como SQL suelto y mal
+formado → error o cambio de comportamiento. Si una comilla altera la
+respuesta, tu dato se está leyendo como código, no como texto. Esa es la
+confirmación.</p>
+</details>
+<h2 id="5-xss">5 · XSS<a class="headerlink" href="#5-xss" title="Permanent link">&para;</a></h2>
+<p>El input se <strong>refleja en el HTML/JS</strong> y se ejecuta en el navegador de <strong>otra
+víctima</strong>. Es el subpatrón de <strong>código</strong> de la sección 3, como SQLi, pero aquí el
+código cruza de vuelta al navegador, no a la BD.</p>
+<p>Primero detectas, luego explotas:</p>
+<ul>
+<li><strong>Señal:</strong> un marcador (<code>&lt;b&gt;abc&lt;/b&gt;</code>, texto único) aparece tal cual, sin escapar.</li>
+<li><strong>Tipos, según quién escribe tu input:</strong><ul>
+<li><strong>reflejado:</strong> el servidor lo devuelve en la respuesta inmediata.</li>
+<li><strong>almacenado:</strong> el servidor lo guarda y lo sirve a otros.</li>
+<li><strong>DOM:</strong> el JavaScript del cliente lo escribe en la página.</li>
+</ul>
+</li>
+<li><strong>Impacto típico:</strong> robar la cookie de sesión → suplantar al usuario. Funciona
+  igual en HTTPS: el script lee la cookie ya descifrada en el navegador (2.4).</li>
+</ul>
+<p>Causa raíz: meter input en el HTML/JS <strong>sin escapar</strong>. El arreglo es <strong>escapar
+según el contexto</strong> de salida (output encoding), con <strong>CSP</strong> como defensa en
+profundidad.</p>
+<div style="height: 360px"></div>
+
+<details class="question">
+<summary>¿Por qué un marcador delata el XSS?</summary>
+<p>Manda algo inocente que, si se interpreta como HTML, se note: <code>&lt;b&gt;abc&lt;/b&gt;</code> o un
+texto único. Mira el código fuente de la respuesta. Si tu marcador aparece
+dentro de una etiqueta sin escapar (o se ve en negrita), tu input se está
+leyendo como HTML, no como texto. Esa es la confirmación, antes de tirar
+<code>&lt;script&gt;</code>.</p>
+</details>
+<details class="example">
+<summary>XSS en DVWA paso a paso</summary>
+<p>Lab local, nivel <strong>Low</strong>. Hay tres módulos, uno por tipo. El mismo input,
+distinto quién lo escribe y a quién le llega.</p>
+<p><strong>Reflejado</strong> (módulo "XSS (reflected)"). El campo "What's your name?" entra
+en la query string y vuelve en la misma respuesta:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>GET /vulnerabilities/xss_r/?name=&lt;tu_input&gt;
+</code></pre></div>
+<ol>
+<li>Señal: escribe <code>&lt;b&gt;abc&lt;/b&gt;</code>. Si sale en negrita, tu input se renderiza como
+   HTML, no como texto.</li>
+<li>Ejecuta: <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>. Salta el alert → corre tu JavaScript.</li>
+<li>El impacto real: <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code>. El alert muestra
+   el <code>PHPSESSID</code>. La cookie de DVWA no trae <code>HttpOnly</code> (lo viste en 2.3), así
+   que el script la lee. De ahí a robarla y suplantar la sesión hay un paso.</li>
+</ol>
+<p>Reflejado significa que tu input vuelve solo en <strong>tu</strong> respuesta. Para atacar a
+otro hay que hacerle abrir una URL con el payload. Es efímero.</p>
+<p><strong>Almacenado</strong> (módulo "XSS (stored)"). Un libro de visitas con "Name" y
+"Message". El servidor <strong>guarda</strong> el mensaje. Mete en el mensaje:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>&lt;script&gt;alert(document.cookie)&lt;/script&gt;
+</code></pre></div>
+<p>Se guarda en la base. A partir de ahí, el script corre en el navegador de
+<strong>cada</strong> visitante que abra la página, sin que tú mandes nada. La víctima no
+eres tú y el disparo es más tarde. Ese es el salto de reflejado a almacenado:
+de efímero y dirigido a persistente y masivo.</p>
+<p><strong>DOM</strong> (módulo "XSS (dom)"). El selector de idioma mete <code>default</code> en la URL y
+el JavaScript del cliente lo escribe en la página, sin pasar por el servidor:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>?default=&lt;script&gt;alert(1)&lt;/script&gt;
+</code></pre></div>
+<p>Variante importante: si el payload va tras <code>#</code>, ni siquiera llega al servidor.
+El fragmento es solo del cliente. El servidor nunca ve el ataque, así que un
+filtro del lado servidor no lo detiene. El bug vive en el JavaScript, no en el
+backend.</p>
+<p>Causa raíz y arreglo: la app mete tu input en el HTML sin escapar. El arreglo
+es escapar según el contexto de salida (<code>htmlspecialchars</code> en PHP), con <strong>CSP</strong>
+como defensa en profundidad. En nivel Medium DVWA filtra <code>&lt;script&gt;</code> con una
+lista negra, que se evade con otros vectores (<code>&lt;img src=x onerror=...&gt;</code>); es la
+lección de por qué filtrar por lista negra no basta.</p>
+</details>
+<h2 id="6-apis-jwt-e-idor">6 · APIs: JWT e IDOR<a class="headerlink" href="#6-apis-jwt-e-idor" title="Permanent link">&para;</a></h2>
+<p>El otro subpatrón de la sección 3: datos leídos como <strong>identidad o permiso</strong>. Dos
+caras, según cómo atacan la identidad:</p>
+<ul>
+<li><strong>JWT</strong> la <strong>falsifica</strong> (forjar o re-firmar el token).</li>
+<li><strong>IDOR</strong> la <strong>abusa</strong> (usar tu identidad legítima para pedir un recurso ajeno).</li>
+</ul>
+<h3 id="61-jwt-el-token-es-tu-identidad-firmada">6.1 · JWT: el token es tu identidad firmada<a class="headerlink" href="#61-jwt-el-token-es-tu-identidad-firmada" title="Permanent link">&para;</a></h3>
+<p><code>header.payload.signature</code>, cada parte en base64url. El payload dice quién eres
+(<code>"sub":"user"</code>) y va en claro: <strong>datos firmados, no cifrados</strong>. La firma es el
+único muro.</p>
+<p>Primero detectas, luego explotas:</p>
+<ul>
+<li><strong>Señal:</strong> un token con tres partes separadas por puntos.</li>
+<li><strong>Clave débil:</strong> crackeas el secreto y re-firmas como <code>admin</code>.</li>
+<li><strong><code>alg:none</code>:</strong> el servidor acepta un token sin firma.</li>
+</ul>
+<p>Causa raíz: secreto débil o no fijar el algoritmo. Arreglo: secreto fuerte, fijar
+el algoritmo (rechazar <code>alg:none</code>), verificar siempre la firma.</p>
+<div style="height: 360px"></div>
+
+<details class="question">
+<summary>¿Cómo deduces que puedes forjar el token?</summary>
+<p>Decodifica el payload (es base64, se lee sin clave). Si dice tu rol o usuario y
+la seguridad depende solo de la firma, el ataque es la firma: crackear el
+secreto (clave débil) o colar <code>alg:none</code>. El payload público te dice qué
+cambiar; la firma débil te deja cambiarlo.</p>
+</details>
+<h3 id="62-idor-referencia-directa-sin-control-de-acceso">6.2 · IDOR: referencia directa sin control de acceso<a class="headerlink" href="#62-idor-referencia-directa-sin-control-de-acceso" title="Permanent link">&para;</a></h3>
+<p><code>/api/user/123</code> → cambias a <code>124</code> y ves datos de otro, porque <strong>nadie comprueba
+que el recurso te pertenece</strong>. Es el confused deputy: el servidor usa su autoridad
+en tu nombre sin verificar la propiedad.</p>
+<p>Primero detectas, luego explotas:</p>
+<ul>
+<li><strong>Señal:</strong> identificadores predecibles en la URL o el cuerpo (secuenciales, tu nombre…).</li>
+<li><strong>Explotación:</strong> cambias el id a uno vecino y pides.</li>
+</ul>
+<p>Causa raíz: confiar en el id del cliente sin comprobar propiedad. Arreglo:
+comprobar la <strong>autorización en el servidor</strong> (¿este recurso es tuyo?).</p>
+<div style="height: 360px"></div>
+
+<details class="question">
+<summary>¿Cómo confirmas un IDOR?</summary>
+<p>Cambia el id a uno vecino (<code>123</code> → <code>124</code>) y repite la petición. Si responde
+200 con datos de otro usuario, no hay control de acceso: IDOR confirmado. Si
+responde 403 o 404, el servidor sí comprueba la propiedad.</p>
+</details>
+<details class="example">
+<summary>JWT e IDOR en Juice Shop paso a paso</summary>
+<p>DVWA no tiene estos módulos. El lab es <strong>OWASP Juice Shop</strong>, una app real con
+API REST. Levántalo como DVWA:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>juiceshop<span class="w"> </span>-p<span class="w"> </span><span class="m">3000</span>:3000<span class="w"> </span>bkimminich/juice-shop
+</code></pre></div>
+<p>Entra con el navegador de Burp a <code>http://localhost:3000</code>. Regístrate (Account
+→ Login → "Not yet a customer?") y haz login.</p>
+<p><strong>Capturar el token.</strong> En HTTP history busca <code>POST /rest/user/login</code>. La
+respuesta trae el JWT, y cada petición siguiente a la API lo reenvía:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJkYXRhIjp...
+</code></pre></div>
+<p><strong>JWT · leer.</strong> Copia el token (sin <code>Bearer</code>) → Decoder → JWT decode:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"header"</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"typ"</span><span class="p">:</span><span class="w"> </span><span class="s2">"JWT"</span><span class="p">,</span><span class="w"> </span><span class="nt">"alg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RS256"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"email"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tu@correo.test"</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"customer"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>El <code>role: customer</code> es el objetivo: volverlo <code>admin</code>. El payload es público
+(base64, no cifrado); el muro es la firma.</p>
+<p><strong>JWT · forjar.</strong> Juice Shop firma con RS256. Dos vías clásicas, las dos con la
+extensión <strong>JWT Editor</strong> de Burp (Extensions → BApp Store):</p>
+<ul>
+<li><code>alg: none</code>: pon el algoritmo en <code>none</code> y quita la firma. Si el servidor lo
+  acepta, editas el payload libremente.</li>
+<li>Confusión RS256 → HS256: firmas con la <strong>clave pública</strong> del servidor usada
+  como secreto HMAC. Si el server verifica sin fijar el algoritmo, cuela.</li>
+</ul>
+<p>Editas el payload (<code>role: admin</code> o el email que pida el reto), reenvías desde
+Repeater con el token forjado en <code>Authorization</code> y miras si el servidor lo
+toma. (<code>jwt_tool</code> hace lo mismo desde la terminal.)</p>
+<p><strong>IDOR.</strong> No hace falta forjar nada, solo cambiar un id. Captura la petición de
+tu cesta y cambia el número:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>GET /rest/basket/1   →   GET /rest/basket/2
+</code></pre></div>
+<p>Si <code>/2</code> responde 200 con la cesta de otro usuario, es IDOR: el servidor no
+comprueba que la cesta sea tuya. Mismo patrón en otros recursos con id
+secuencial. El arreglo es comprobar la propiedad del lado servidor.</p>
+<p>Las dos familias usan el mismo bucle que ya conoces: capturar → modificar
+(token o id) → Repeater → leer la respuesta.</p>
+</details>
+<h2 id="7-puente-a-los-ctfs">7 · Puente a los CTFs<a class="headerlink" href="#7-puente-a-los-ctfs" title="Permanent link">&para;</a></h2>
+<p>Método de 4 pasos para cualquier web:</p>
+<ol>
+<li><strong>¿Dónde entra mi input?</strong> Los cuatro sitios de 2.2: query string, cuerpo, headers, cookies.</li>
+<li><strong>¿Como qué lo interpreta el otro lado?</strong> Consulta, marcado o identidad.</li>
+<li><strong>Detecta</strong> con la sonda: manda algo que, si cruza, se delate.</li>
+<li><strong>Explota</strong> la familia confirmada.</li>
+</ol>
+<p>Chuleta para el reto:</p>
+<table>
+<thead>
+<tr>
+<th>Ataque</th>
+<th>Se interpreta como</th>
+<th>Sonda</th>
+<th>Dónde se explota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQLi</strong></td>
+<td>consulta a la BD</td>
+<td>comilla <code>'</code></td>
+<td>login bypass, UNION</td>
+</tr>
+<tr>
+<td><strong>XSS</strong></td>
+<td>HTML / JS</td>
+<td>marcador (<code>&lt;b&gt;</code>, texto único)</td>
+<td>robar la cookie</td>
+</tr>
+<tr>
+<td><strong>JWT</strong></td>
+<td>identidad firmada</td>
+<td>token de 3 partes</td>
+<td>re-firmar (clave débil, <code>alg:none</code>)</td>
+</tr>
+<tr>
+<td><strong>IDOR</strong></td>
+<td>permiso sobre un recurso</td>
+<td>id predecible</td>
+<td>cambiar el id</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>CTF1 (Easy) y CTF2 (intermedio) son estas familias <strong>encadenadas</strong> en una app real.</li>
+<li>Antes de los retos, pasa por los <strong><a href="../mini-labs/">mini-labs</a></strong>: una práctica corta por familia.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pie" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Anterior: C2 · Web">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                C2 · Web
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../mini-labs/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: Mini-labs">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Siguiente
+              </span>
+              <div class="md-ellipsis">
+                Mini-labs
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "navigation.top", "navigation.footer", "content.tooltips", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
