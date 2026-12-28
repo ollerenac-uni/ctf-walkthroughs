@@ -438,6 +438,8 @@ canales separados, así el input nunca se interpreta como SQL.
     respuesta, tu dato se está leyendo como código, no como texto. Esa es la
     confirmación.
 
+*Figura a dibujar: dónde cae el id por nivel. Low entre comillas, Medium numérico con hex, High en ventana aparte.*
+
 <div style="height: 360px"></div>
 
 ??? example "Las defensas que fallan: Medium y High"
@@ -480,6 +482,10 @@ canales separados, así el input nunca se interpreta como SQL.
     0' UNION SELECT user, password FROM users -- -
     ```
 
+*Figura a observar: el oráculo sí/no y la búsqueda binaria.*
+
+![SQLi a ciegas: oráculo y búsqueda binaria](assets/sqli-a-ciegas-binaria.svg)
+
 <div style="height: 360px"></div>
 
 ??? example "SQLi a ciegas en DVWA"
@@ -516,6 +522,10 @@ canales separados, así el input nunca se interpreta como SQL.
     A mano, un hash son cientos de peticiones. En la práctica lo automatiza
     **sqlmap**, que lanza estas mismas preguntas miles por minuto.
 
+*Figura a observar: estructura y datos por canales separados.*
+
+![Consultas parametrizadas: canales separados](assets/sqli-consultas-parametrizadas.svg)
+
 <div style="height: 360px"></div>
 
 ??? example "La defensa: consultas parametrizadas"
@@ -548,6 +558,8 @@ canales separados, así el input nunca se interpreta como SQL.
     El concatenado devuelve los cinco usuarios; el parametrizado, ninguno.
     Impossible además valida con `is_numeric($id)`. La regla: no sanees la
     concatenación, elimínala.
+
+*Figura a dibujar: el mismo patrón alrededor. Un dato cruza una frontera y se lee como código.*
 
 <div style="height: 360px"></div>
 
