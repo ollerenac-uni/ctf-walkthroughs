@@ -705,6 +705,20 @@ profundidad.
     y porque la cookie no trae `HttpOnly` (si lo trajera, `document.cookie` no la
     leería).
 
+??? note "El impacto: más que robar la cookie"
+    Robar la sesión es el caso de demo, pero XSS es **ejecutar tu JavaScript como la
+    víctima**. Desde ahí:
+
+    - **Actuar en su nombre** con `fetch` (cambiar su correo, transferir, publicar).
+      Funciona aunque la cookie sea `HttpOnly`: el navegador la adjunta solo.
+    - **Leer `localStorage` / `IndexedDB`**: si el token (un JWT) vive ahí, se roba.
+      `HttpOnly` no protege `localStorage`.
+    - **Keylogging**, **phishing** con un login falso en la página real, robo del
+      token anti-CSRF, defacement, redirección, o un gusano que se reinyecta solo.
+
+    Por eso `HttpOnly` no es cura total: frena el robo de la cookie, no "actuar como
+    la víctima". La cura real es que tu código no llegue a ejecutarse.
+
 ??? example "Las defensas que fallan: Medium y High"
     **Medium.** El servidor filtra `<script>` con una lista negra: lo borra del
     texto, así que el payload directo ya no corre. Pero una lista negra solo tapa lo
@@ -721,22 +735,36 @@ profundidad.
     regular), pero sigue siendo lista negra, y hay vectores que la sortean. El
     enfoque está mal de raíz: enumerar lo malo nunca es completo.
 
-??? example "La defensa: escapar la salida"
-    El arreglo no es filtrar la entrada, es **escapar la salida** según el contexto
-    donde el dato se imprime. En PHP, al meterlo en HTML:
+??? example "La defensa: prevenir XSS en capas"
+    **1 · Escapar la salida, según el contexto.** El arreglo no es filtrar la
+    entrada, es escapar el dato al imprimirlo, para que salga como texto. El escape
+    depende de dónde cae:
 
-    ```php
-    echo htmlspecialchars($comentario);
-    ```
+    - cuerpo HTML → entidades. En PHP, `htmlspecialchars($comentario)`.
+    - atributo → escape de atributo, y comillas siempre.
+    - dentro de JavaScript → mejor no meter datos ahí; si hace falta, por `data-*` o JSON.
+    - URL (`href`, `src`) → `urlencode`.
 
-    Entonces el navegador muestra el `<script>` como **texto**, letra por letra, en
-    vez de ejecutarlo. El contexto manda: el escape para HTML no sirve si el dato
-    cae dentro de un atributo o de JavaScript; cada contexto tiene el suyo.
+    El mismo dato escapado para HTML sigue siendo peligroso en un atributo o en JS:
+    cada contexto tiene su escape.
 
-    Como defensa en profundidad, **CSP** (Content-Security-Policy): una cabecera que
-    le dice al navegador de qué orígenes puede cargar y ejecutar scripts. Bien
-    puesta, aunque se cuele un `<script src=//atacante/>`, el navegador se niega a
-    cargarlo.
+    **2 · Usa un framework que auto-escapa.** React, Vue, Angular o plantillas como
+    Twig/Jinja escapan por defecto. Solo hay XSS si desactivas el escape a mano
+    (`dangerouslySetInnerHTML`, `v-html`, `|safe`).
+
+    **3 · Si debes permitir HTML, sanea con lista blanca.** Con una librería vetada
+    (**DOMPurify**) que deja `<b>` y quita `<script>` y los `on*`. Nunca una lista
+    negra propia.
+
+    **4 · Defensa en profundidad.**
+
+    - **CSP** (`Content-Security-Policy`): `script-src 'self'` bloquea scripts inline
+      y externos; aunque se cuele el payload, el navegador no lo corre.
+    - Cookies **`HttpOnly`**, `Secure`, `SameSite`: con `HttpOnly`, el robo de cookie
+      que montamos no funciona.
+
+    Lo que **no** basta: listas negras de entrada (DVWA Medium/High). Enumerar lo
+    malo nunca es completo.
 
 ## 6 · APIs: JWT e IDOR
 
