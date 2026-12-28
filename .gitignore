@@ -2,3 +2,7 @@ site/
 .cache/
 youtube/
 MEJORAS.md
+
+# Plantillas de recitado personales, no se commitean
+plantilla-*.pdf
+plantilla-*.html
