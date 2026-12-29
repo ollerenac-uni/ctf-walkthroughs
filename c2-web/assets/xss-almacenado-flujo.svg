@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 430" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="430" fill="#ffffff"/>
+
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#0f172a">XSS almacenado: robar la sesión de otra víctima</text>
+  <text x="30" y="62" font-size="14" fill="#64748b">El atacante guarda un script en el servidor; se ejecuta en el navegador de quien abra la página.</text>
+
+  <!-- lifelines -->
+  <line x1="130" y1="128" x2="130" y2="344" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="410" y1="128" x2="410" y2="344" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="690" y1="128" x2="690" y2="344" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- actores -->
+  <rect x="55" y="84" width="150" height="44" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="130" y="111" font-size="14" font-weight="700" fill="#991b1b" text-anchor="middle">Atacante</text>
+
+  <rect x="335" y="84" width="150" height="44" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <text x="410" y="105" font-size="14" font-weight="700" fill="#1e293b" text-anchor="middle">Servidor</text>
+  <text x="410" y="120" font-size="10" fill="#64748b" text-anchor="middle">app + BD</text>
+
+  <rect x="615" y="84" width="150" height="44" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="690" y="111" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">Víctima</text>
+
+  <!-- 1: atacante guarda el script -->
+  <text x="270" y="152" font-size="11.5" fill="#1e293b" text-anchor="middle">1 · guarda un comentario con &lt;script&gt; (POST)</text>
+  <line x1="130" y1="160" x2="408" y2="160" stroke="#334155" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- 2: el servidor lo almacena -->
+  <rect x="312" y="178" width="196" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="410" y="194" font-size="11" fill="#334155" text-anchor="middle">2 · lo almacena en la BD</text>
+
+  <!-- 3: victima abre la pagina -->
+  <text x="550" y="224" font-size="11.5" fill="#1e293b" text-anchor="middle">3 · abre la página (GET)</text>
+  <line x1="690" y1="232" x2="412" y2="232" stroke="#334155" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- 4: servidor devuelve html con el script -->
+  <text x="550" y="256" font-size="11.5" fill="#1e293b" text-anchor="middle">4 · HTML con el &lt;script&gt; dentro</text>
+  <line x1="410" y1="264" x2="688" y2="264" stroke="#334155" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- 5: el script se ejecuta en la victima -->
+  <rect x="566" y="282" width="224" height="24" rx="5" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="678" y="298" font-size="11" fill="#0f766e" text-anchor="middle">5 · el script corre y lee la cookie</text>
+
+  <!-- 6: exfiltra la cookie al atacante -->
+  <text x="410" y="326" font-size="11.5" font-weight="600" fill="#b91c1c" text-anchor="middle">6 · envía la cookie de sesión al atacante</text>
+  <line x1="690" y1="334" x2="132" y2="334" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- resultado -->
+  <rect x="120" y="356" width="580" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="410" y="382" font-size="12.5" font-weight="600" fill="#991b1b" text-anchor="middle">El atacante reutiliza la cookie y entra como la víctima, sin su contraseña.</text>
+</svg>
