@@ -50,32 +50,32 @@ El servidor responde **200 a un perfil ajeno** → **IDOR** confirmado (lección
 
 ## 3 · JWT: clave débil
 
-Lección **(A7) → JWT tokens**. Un JWT es `header.payload.signature`: el payload va en **base64**
-(cualquiera lo lee) y la seguridad depende **solo de la firma**. Con HS256, la firma usa un
-**secreto**; si es débil, lo **crackeas** y re-firmas lo que quieras.
+Lección **(A7) → JWT tokens**, tarea del endpoint `/JWT/secret`. Un JWT es
+`header.payload.signature`: el payload va en **base64** (cualquiera lo lee) y la seguridad depende
+**solo de la firma**. Con HS256/HS512 la firma usa un **secreto**; si es débil, lo **crackeas** y
+re-firmas lo que quieras.
 
-Demo real del ataque (HMAC auténtico, recomputando la firma sobre un diccionario):
+La tarea entrega un token HS256 ("WebGoat Token Builder") con tu identidad (`username: Tom`, `Role`).
+El objetivo: cambiar `username` a `WebGoat` y que el servidor lo acepte. Flujo verificado en vivo:
 
 ```text
-[1] Token recibido del servidor (HS256):
-    eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoidG9tIiwiYWRtaW4iOmZhbHNlfQ.j8qPCYEz...
-    payload: {"user":"tom","admin":false}      <- admin=False
+[1] Token de la tarea (HS256), payload:
+    {"iss":"WebGoat Token Builder","sub":"tom@webgoat.org","username":"Tom",
+     "Role":["Manager","Project Administrator"], ... }
 
-[2] Crackeo por diccionario (recomputar HMAC y comparar la firma):
-    '123456' -> no   'password' -> no   'admin' -> no
-    'secret' -> FIRMA COINCIDE  ** secreto encontrado **
+[2] Crackeo del secreto (recomputar HMAC-SHA256 sobre un diccionario y comparar la firma):
+    secreto encontrado: business       (de diccionario; puede variar por versión)
 
-[3] Token FORJADO (admin=True), re-firmado con el secreto crackeado:
-    eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoidG9tIiwiYWRtaW4iOnRydWV9.gIp2d5tR...
-    payload: {"user":"tom","admin":true}
+[3] Token forjado: el mismo payload con username -> "WebGoat", re-firmado con el secreto.
 
-[4] Verificación del servidor (firma válida con el secreto): True
+[4] POST /WebGoat/JWT/secret  con  token=<forjado>
+    -> {"lessonCompleted": true}   "Felicidades, has completado la tarea"
 ```
 
 **En producción** no recomputas a mano: crackeas con **`hashcat`** / **`john`** + una wordlist
-(rockyou), y re-firmas con **`jwt_tool`** o la extensión **JWT Editor** de Burp — exactamente el
-[mini-lab de JWT](mini-labs.md). Variante sin crackear: **`alg:none`** (firma vacía), si el servidor
-no valida el algoritmo.
+(rockyou), o un script HMAC de 20 líneas; re-firmas con **`jwt_tool`** o la extensión **JWT Editor**
+de Burp. Es el [mini-lab de JWT](mini-labs.md). Variante sin crackear: **`alg:none`** (firma vacía),
+si el servidor no fija el algoritmo.
 
 <figure>
   <img src="../assets/wg-jwt.jpg" alt="Lección JWT tokens de WebGoat">
@@ -83,8 +83,13 @@ no valida el algoritmo.
 
 !!! warning "Lección"
     Un JWT es **datos firmados, no cifrados**: el payload se lee siempre. Un **secreto débil** (o
-    aceptar `alg:none`) convierte la identidad en **falsificable** — te vuelves `admin` sin tocar
-    ninguna contraseña.
+    aceptar `alg:none`) convierte la identidad en **falsificable**: te vuelves otro usuario (o
+    `admin`) sin tocar ninguna contraseña.
+
+!!! note "Verificado en vivo"
+    El secreto del token se crackea al instante y el servidor acepta el token re-firmado
+    (`lessonCompleted: true`). La lección trae además otras tareas (voting con un segundo token de
+    secreto `victory`, y variantes `alg:none`, `kid`, `jku`) por si quieres ir más allá.
 
 ## 4 · Mapa familia → lección
 
