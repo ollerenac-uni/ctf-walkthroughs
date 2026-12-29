@@ -789,7 +789,7 @@ Primero detectas, luego explotas:
 Causa raíz: secreto débil o no fijar el algoritmo. Arreglo: secreto fuerte, fijar
 el algoritmo (rechazar `alg:none`), verificar siempre la firma.
 
-<div style="height: 360px"></div>
+![JWT: anatomía y forja](assets/jwt-anatomia-forja.svg)
 
 ??? question "¿Cómo deduces que puedes forjar el token?"
     Decodifica el payload (es base64, se lee sin clave). Si dice tu rol o usuario y
@@ -811,7 +811,7 @@ Primero detectas, luego explotas:
 Causa raíz: confiar en el id del cliente sin comprobar propiedad. Arreglo:
 comprobar la **autorización en el servidor** (¿este recurso es tuyo?).
 
-<div style="height: 360px"></div>
+![IDOR: cambiar el id para ver datos ajenos](assets/idor-cambiar-id.svg)
 
 ??? question "¿Cómo confirmas un IDOR?"
     Cambia el id a uno vecino (`123` → `124`) y repite la petición. Si responde
@@ -858,6 +858,12 @@ comprobar la **autorización en el servidor** (¿este recurso es tuyo?).
     Repeater con el token forjado en `Authorization` y miras si el servidor lo
     toma. (`jwt_tool` hace lo mismo desde la terminal.)
 
+    En este Juice Shop la vía `alg:none` cuela: el servidor devolvió **200** con el
+    token sin firma. Para probar el rol `admin` de forma incontestable, repite
+    contra un recurso solo-admin (por ejemplo `GET /rest/admin/application-configuration`).
+
+    ![JWT forjado con alg:none, aceptado por el servidor](assets/jwt-forja-algnone.png)
+
     **IDOR.** No hace falta forjar nada, solo cambiar un id. Captura la petición de
     tu cesta y cambia el número:
 
@@ -868,6 +874,8 @@ comprobar la **autorización en el servidor** (¿este recurso es tuyo?).
     Si `/2` responde 200 con la cesta de otro usuario, es IDOR: el servidor no
     comprueba que la cesta sea tuya. Mismo patrón en otros recursos con id
     secuencial. El arreglo es comprobar la propiedad del lado servidor.
+
+    ![IDOR: /rest/basket/1 devuelve la cesta de otro usuario](assets/idor-basket.png)
 
     Las dos familias usan el mismo bucle que ya conoces: capturar → modificar
     (token o id) → Repeater → leer la respuesta.
